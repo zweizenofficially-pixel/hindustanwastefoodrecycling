@@ -28,7 +28,7 @@ $crumbs[] = [$post['title'], 'knowledge-centre/' . $post['slug']];
       <?php endif ?>
       <div class="prose">
         <?php // Content is sanitized when saved in the admin (Phase 6). ?>
-        <?= $post['content'] ?>
+        <?= \App\Libraries\HtmlSanitizer::clean($post['content']) ?><?php /* cleaned on save too; again here in case a row was edited outside the admin */ ?>
       </div>
     </div>
   </div>

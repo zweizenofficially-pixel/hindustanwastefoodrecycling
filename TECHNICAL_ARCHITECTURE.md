@@ -106,7 +106,7 @@ Spam protection: CSRF, the signed form token (minimum 2 seconds), a hidden honey
 
 ## Security
 
-- CSRF on all POST (global filter). Security headers come from the `SecurityHeaders` filter, with `.htaccess` as a fallback for error pages. Content-Security-Policy is added in Phase 9.
+- CSRF on all POST (global filter). Security headers come from the `SecurityHeaders` filter, with `.htaccess` as a fallback for error pages. Content-Security-Policy: see SECURITY_AUDIT.md.
 - Output escaped with `esc()`; admin rich text sanitized against an allowlist
 - Query Builder and bound parameters only
 - Passwords use `password_hash` and `password_verify`. Login is throttled and the account locks after 5 failures. Session ID is regenerated on login. Cookies are HttpOnly, SameSite=Lax, and Secure in production.

@@ -8,10 +8,20 @@ use CodeIgniter\HTTP\ResponseInterface;
 
 /**
  * Security response headers on every response, 404 pages included (required "after" filter).
- * A Content-Security-Policy is added in Phase 9, once the GA4/GTM hosts are known.
+ * The Content-Security-Policy allows scripts only from this site, Google Tag Manager/Analytics and inline
+ * scripts carrying this request's nonce (the GTM/GA4 snippets). Style attributes stay allowed (style-src
+ * 'unsafe-inline'): they cannot run code. Tag Manager passes the nonce on to its own tags.
  */
 class SecurityHeaders implements FilterInterface
 {
+    private static ?string $nonce = null;
+
+    /** Per-request nonce for the few inline scripts (see partials/analytics_head). */
+    public static function nonce(): string
+    {
+        return self::$nonce ??= base64_encode(random_bytes(16));
+    }
+
     public function before(RequestInterface $request, $arguments = null)
     {
         return null;
@@ -27,6 +37,21 @@ class SecurityHeaders implements FilterInterface
         $response->setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->setHeader('X-Permitted-Cross-Domain-Policies', 'none');
         $response->setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+        $google = 'https://www.googletagmanager.com https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com';
+        $response->setHeader('Content-Security-Policy', implode('; ', [
+            "default-src 'self'",
+            // The development debug toolbar injects inline scripts; everywhere else only nonce-carrying ones run.
+            "script-src 'self' " . (ENVIRONMENT === 'development' ? "'unsafe-inline' " : "'nonce-" . self::nonce() . "' ") . $google,
+            "style-src 'self' 'unsafe-inline'",
+            "img-src 'self' data: https:",
+            "font-src 'self'",
+            "connect-src 'self' " . $google,
+            'frame-src https://www.googletagmanager.com',
+            "frame-ancestors 'self'",
+            "form-action 'self'",
+            "base-uri 'self'",
+            "object-src 'none'",
+        ]));
         $response->setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
         if (ENVIRONMENT === 'production' && $request instanceof \CodeIgniter\HTTP\IncomingRequest && $request->isSecure()) {
             $response->setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
