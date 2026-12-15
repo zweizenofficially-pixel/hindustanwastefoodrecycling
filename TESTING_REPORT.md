@@ -18,6 +18,10 @@ Run with `vendor/bin/phpunit` (separate `hwfr_test` database, rebuilt by migrati
 | SchemaTest | 5 | Seeders, unique references, soft deletes, foreign-key behaviour, page status validation |
 | CodeIgniter examples | 5 | Framework sample tests |
 
+### Live chat and home page motion (tests/feature/ChatTest.php)
+Visitor start, send and poll; only the matching token reads a conversation; validation, honeypot and form token on start; admin inbox, reply and visitor receiving it; status change; Editor role refused (403); save chat as enquiry; home figures hidden until filled in; chat switched off from Settings.
+Browser check: hero entrance, process-flow line and node animation, chat started from the widget and message shown, no console errors.
+
 ## 2. Manual browser checks (built-in Chromium)
 
 | Check | Result |

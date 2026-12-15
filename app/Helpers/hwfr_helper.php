@@ -88,6 +88,9 @@ if (! function_exists('icon')) {
             'factory'  => '<path d="M3 21V10l6 4V10l6 4V5h6v16z"/><path d="M7 17h2M12 17h2M17 17h2"/>',
             'check'    => '<path d="m5 12 4.5 4.5L19 7"/>',
             'menu'     => '<path d="M4 7h16M4 12h16M4 17h16"/>',
+            'chat'     => '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
+            'close'    => '<path d="M6 6l12 12M18 6 6 18"/>',
+            'send'     => '<path d="M4 12 20 4l-6 16-3-7z"/>',
             'recycle'  => '<path d="M7 19H4.5a1.5 1.5 0 0 1-1.3-2.2L6 12M9.5 6.5 11 4a1.5 1.5 0 0 1 2.6 0L16 8M17 19h2.5a1.5 1.5 0 0 0 1.3-2.2l-1.3-2.3M6 12l-1-3.5M6 12l3.5-1M16 8l1 3.5M16 8l-3.5 1M17 19l-3 2.5M17 19l-3-2.5"/>',
         ];
         if ($name === 'whatsapp') {

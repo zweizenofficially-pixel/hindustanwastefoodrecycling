@@ -18,6 +18,11 @@ $routes->get('robots.txt', 'Seo::robots');
 $routes->post('enquiry/(collection|industrial|contact)', 'Enquiries::submit/$1', ['filter' => 'throttle:5,600']);
 $routes->post('track/click', 'Track::click', ['filter' => 'throttle:30,600']);
 
+// Live chat (visitor side). Polling runs about every 4 s while the chat is open, 30 s otherwise.
+$routes->post('chat/start', 'Chat::start', ['filter' => 'throttle:5,600']);
+$routes->post('chat/send', 'Chat::send', ['filter' => 'throttle:40,600']);
+$routes->get('chat/messages', 'Chat::messages', ['filter' => 'throttle:400,600']);
+
 // Admin. adminsession runs on admin/* from Config\Filters; adminauth guards everything but sign-in.
 $routes->get('admin/login', 'Admin\Auth::login');
 $routes->post('admin/login', 'Admin\Auth::attempt', ['filter' => 'throttle:20,900']);
@@ -34,6 +39,14 @@ $routes->group('admin', ['filter' => 'adminauth', 'namespace' => 'App\Controller
     $routes->post('leads/' . $lead . '/followups', 'Leads::followup/$1/$2', ['filter' => 'can:leads.update']);
     $routes->post('leads/' . $lead . '/delete', 'Leads::delete/$1/$2', ['filter' => 'can:leads.delete']);
     $routes->post('followups/(:num)', 'Leads::followupStatus/$1', ['filter' => 'can:leads.update']);
+
+    $routes->get('chats', 'Chats::index', ['filter' => 'can:chat.manage']);
+    $routes->get('chats/unread', 'Chats::unread', ['filter' => 'can:chat.manage']);
+    $routes->get('chats/(:num)', 'Chats::show/$1', ['filter' => 'can:chat.manage']);
+    $routes->get('chats/(:num)/messages', 'Chats::messages/$1', ['filter' => 'can:chat.manage']);
+    $routes->post('chats/(:num)/reply', 'Chats::reply/$1', ['filter' => 'can:chat.manage']);
+    $routes->post('chats/(:num)/update', 'Chats::update/$1', ['filter' => 'can:chat.manage']);
+    $routes->post('chats/(:num)/lead', 'Chats::lead/$1', ['filter' => 'can:chat.manage,leads.update']);
 
     $routes->get('pages', 'Pages::index', ['filter' => 'can:cms.edit']);
     $routes->get('pages/(:num)/edit', 'Pages::edit/$1', ['filter' => 'can:cms.edit']);

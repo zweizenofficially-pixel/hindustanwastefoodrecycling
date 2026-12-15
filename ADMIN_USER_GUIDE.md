@@ -45,6 +45,22 @@ There are three tabs, one per website form: **Food waste collection**, **Industr
 
 Each enquiry has a reference such as `HWFR-COL-2612-00042`. The customer sees this number after submitting, so use it when they call.
 
+## Live chat
+
+Visitors can open the chat button (above the WhatsApp button) on any public page. They give their name, mobile number and a first message; replies typed in the admin appear in their chat window within a few seconds, and the conversation stays in their browser if they move to another page.
+
+- **Live chat** in the menu lists conversations. The red number in the menu is the count of unread visitor messages and refreshes on its own.
+- Open a conversation to reply. Enter sends, Shift+Enter starts a new line. New visitor messages appear without reloading.
+- Set the status (Open or Closed) and who owns the chat. A closed chat reopens if the visitor writes again.
+- **Save as enquiry** copies the visitor's name, mobile and the transcript into a General contact enquiry, so it can be tracked with notes, follow-ups and status in Enquiries.
+- New chats also send an email to the "Send new enquiries to" address once SMTP is set up.
+- Settings > Live chat: switch the chat on or off and change the greeting.
+- Roles: Super Admin, Manager and Sales can answer chats (permission "Answer website live chats").
+
+## Home page figures
+
+Settings > Home page figures holds up to four figures (a number and a label) that appear as an animated counter strip under the home page banner. Nothing appears until both fields of a figure are filled in. Enter only figures the business can stand behind (for example years in operation or kitchens served).
+
 ## Pages
 
 Edit each of the 8 public pages:

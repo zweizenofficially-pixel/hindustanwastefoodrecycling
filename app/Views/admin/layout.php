@@ -4,6 +4,7 @@ use App\Libraries\Access;
 $nav = [
     ['admin', 'Dashboard', 'dashboard.view'],
     ['admin/leads', 'Enquiries', 'leads.view'],
+    ['admin/chats', 'Live chat', 'chat.manage'],
     ['admin/pages', 'Pages', 'cms.edit'],
     ['admin/posts', 'Blog posts', 'blog.edit'],
     ['admin/categories', 'Blog categories', 'blog.edit'],
@@ -15,6 +16,17 @@ $nav = [
     ['admin/profile', 'My profile', null],
 ];
 $path = trim(uri_string(), '/');
+// Menu badges: new enquiries and unread chat messages (the chat badge is refreshed by admin.js).
+$badges = [];
+if (Access::can('leads.view')) {
+    $badges['admin/leads'] = 0;
+    foreach (array_keys(\App\Libraries\LeadTypes::LABELS) as $t) {
+        $badges['admin/leads'] += \App\Libraries\LeadTypes::model($t)->where('status', 'new')->countAllResults();
+    }
+}
+if (Access::can('chat.manage')) {
+    $badges['admin/chats'] = (new \App\Services\ChatService())->unreadForAdmins();
+}
 ?>
 <!doctype html>
 <html lang="en">
@@ -38,7 +50,7 @@ $path = trim(uri_string(), '/');
       <?php foreach ($nav as [$url, $label, $perm]): ?>
         <?php if ($perm === null || Access::can($perm)): ?>
           <?php $active = $url === 'admin' ? $path === 'admin' : ($path === $url || str_starts_with($path, $url . '/')); ?>
-          <li class="nav-item"><a class="nav-link<?= $active ? ' active' : '' ?>" href="<?= site_url($url) ?>"<?= $active ? ' aria-current="page"' : '' ?>><?= e($label) ?></a></li>
+          <li class="nav-item"><a class="nav-link<?= $active ? ' active' : '' ?>" href="<?= site_url($url) ?>"<?= $active ? ' aria-current="page"' : '' ?>><?= e($label) ?><?php if (isset($badges[$url])): ?> <span class="badge rounded-pill text-bg-danger nav-badge<?= $badges[$url] ? '' : ' d-none' ?>"<?= $url === 'admin/chats' ? ' data-chat-badge="' . site_url('admin/chats/unread') . '"' : '' ?> title="<?= $url === 'admin/chats' ? 'Unread chat messages' : 'New enquiries' ?>"><?= (int) $badges[$url] ?></span><?php endif ?></a></li>
         <?php endif ?>
       <?php endforeach ?>
     </ul>

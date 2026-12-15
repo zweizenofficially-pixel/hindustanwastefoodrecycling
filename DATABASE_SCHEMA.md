@@ -88,6 +88,13 @@ Three separate tables, as the brief requires, each with a common block:
 
 **enquiry_followups**: `enquiry_type`, `enquiry_id`, `admin_id`, `due_at DATETIME` INDEX, `note VARCHAR(500)`, `status ENUM('pending','done','cancelled')`, `completed_at NULL`
 
+## Live chat (migration 2026-12-15-100005)
+
+| Table | Columns |
+|---|---|
+| chat_conversations | id, token_hash CHAR(64) unique (sha256 of the visitor token; the token itself is never stored), visitor_name, visitor_mobile, status (open/closed), assigned_to → admins, unread_admin, unread_visitor, last_message_at, lead_type + lead_id (enquiry created from the chat), source_page, ip_address, user_agent, created_at, updated_at. Index (status, last_message_at). |
+| chat_messages | id, conversation_id → chat_conversations (cascade delete), sender (visitor/admin), admin_id → admins, body TEXT, created_at. Index (conversation_id, id). |
+
 ## System
 
 **website_settings**: `group VARCHAR(40)` (company, contact, social, smtp, analytics, site), `key VARCHAR(80)`, `value TEXT`, `is_secret TINYINT(1)`, UNIQUE(group, key). Secret values such as the SMTP password are encrypted with CI's Encrypter and never rendered back into forms.

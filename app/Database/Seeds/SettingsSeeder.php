@@ -39,6 +39,16 @@ class SettingsSeeder extends Seeder
             ['smtp', 'mail_from_name', 'Hindustan Waste Food Recycling', 0],
             ['analytics', 'ga4_id', '', 0],
             ['analytics', 'gtm_id', '', 0],
+            ['chat', 'chat_enabled', '1', 0],
+            ['chat', 'chat_greeting', 'Hello! Tell us about your food waste and our team will reply here.', 0],
+            ['home', 'home_stat_1_value', '', 0],               // PENDING: confirmed figures only
+            ['home', 'home_stat_1_label', '', 0],
+            ['home', 'home_stat_2_value', '', 0],               // PENDING: confirmed figures only
+            ['home', 'home_stat_2_label', '', 0],
+            ['home', 'home_stat_3_value', '', 0],               // PENDING: confirmed figures only
+            ['home', 'home_stat_3_label', '', 0],
+            ['home', 'home_stat_4_value', '', 0],               // PENDING: confirmed figures only
+            ['home', 'home_stat_4_label', '', 0],
             ['site', 'maintenance_mode', '0', 0],
             ['site', 'default_og_image', 'assets/images/brand/logo-full.png', 0],
         ];

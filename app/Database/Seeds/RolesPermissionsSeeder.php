@@ -13,6 +13,7 @@ class RolesPermissionsSeeder extends Seeder
         'leads.update'     => ['leads', 'Change status, assign, add notes and follow-ups'],
         'leads.delete'     => ['leads', 'Delete enquiries'],
         'leads.export'     => ['leads', 'Export enquiries to CSV'],
+        'chat.manage'      => ['leads', 'Answer website live chats'],
         'cms.edit'         => ['content', 'Edit website pages and SEO'],
         'media.manage'     => ['content', 'Upload and manage images'],
         'blog.edit'        => ['content', 'Create and edit blog posts'],
@@ -24,8 +25,8 @@ class RolesPermissionsSeeder extends Seeder
 
     public const ROLES = [
         'super-admin' => ['Super Admin', 'Full access', '*'],
-        'manager'     => ['Manager', 'Leads, content and blog', ['dashboard.view', 'leads.view', 'leads.update', 'leads.export', 'cms.edit', 'media.manage', 'blog.edit', 'blog.publish', 'activity.view']],
-        'sales'       => ['Sales', 'Work assigned leads', ['dashboard.view', 'leads.view', 'leads.update']],
+        'manager'     => ['Manager', 'Leads, content and blog', ['dashboard.view', 'leads.view', 'leads.update', 'leads.export', 'chat.manage', 'cms.edit', 'media.manage', 'blog.edit', 'blog.publish', 'activity.view']],
+        'sales'       => ['Sales', 'Work assigned leads', ['dashboard.view', 'leads.view', 'leads.update', 'chat.manage']],
         'editor'      => ['Editor', 'Pages and blog', ['dashboard.view', 'cms.edit', 'media.manage', 'blog.edit', 'blog.publish']],
     ];
 

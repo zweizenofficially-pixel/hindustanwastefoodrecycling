@@ -11,12 +11,49 @@
     window.addEventListener('scroll', onScroll, { passive: true });
   }
 
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduceMotion) document.documentElement.classList.add('js-motion');
+
+  // Stagger: [data-reveal] items inside a [data-reveal-group] start one after another.
+  document.querySelectorAll('[data-reveal-group]').forEach(function (group) {
+    group.querySelectorAll('[data-reveal]').forEach(function (el, i) { el.style.setProperty('--reveal-delay', (Math.min(i, 8) * 0.09) + 's'); });
+  });
+
+  // Count-up for the optional home page figures. The server renders the final value; this only animates to it.
+  var countUp = function (el) {
+    var target = parseFloat(el.getAttribute('data-count')), suffix = el.getAttribute('data-suffix') || '';
+    var decimals = (el.getAttribute('data-count').split('.')[1] || '').length, start = null, dur = 1800;
+    if (reduceMotion || !isFinite(target)) return;
+    var step = function (t) {
+      if (start === null) start = t;
+      var p = Math.min((t - start) / dur, 1), eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = (target * eased).toLocaleString('en-IN', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
+  // Gentle parallax on [data-parallax] (hero image), desktop only, one rAF per frame.
+  var parallax = document.querySelectorAll('[data-parallax]');
+  if (parallax.length && !reduceMotion && window.matchMedia('(min-width: 992px)').matches) {
+    var ticking = false;
+    var applyParallax = function () {
+      ticking = false;
+      parallax.forEach(function (el) { el.style.transform = 'translate3d(0,' + (window.scrollY * parseFloat(el.getAttribute('data-parallax'))).toFixed(1) + 'px,0)'; });
+    };
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(applyParallax); } }, { passive: true });
+  }
+
   // Reveal-on-scroll (CSS disables it for prefers-reduced-motion)
-  var items = document.querySelectorAll('[data-reveal]');
+  var items = document.querySelectorAll('[data-reveal], .steps-line');
   if ('IntersectionObserver' in window && items.length) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
-        if (entry.isIntersecting) { entry.target.classList.add('is-visible'); io.unobserve(entry.target); }
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          entry.target.querySelectorAll('[data-count]').forEach(countUp);
+          io.unobserve(entry.target);
+        }
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.1 });
     items.forEach(function (el) { io.observe(el); });
@@ -166,4 +203,137 @@
       fields[0].focus();
     });
   });
+  // Live chat widget. The conversation token stays in this browser (localStorage); replies arrive by polling:
+  // every 4 s while the chat is open, every 30 s otherwise (for the unread badge), paused in background tabs.
+  (function () {
+    var root = document.querySelector('[data-chat]');
+    if (!root) return;
+    var box = root.querySelector('.chat-box'), log = root.querySelector('[data-chat-log]');
+    var startForm = root.querySelector('[data-chat-start]'), sendForm = root.querySelector('[data-chat-send]');
+    var errBox = root.querySelector('[data-chat-error]'), badge = root.querySelector('[data-chat-unread]');
+    var launcher = root.querySelector('.chat-launcher');
+    var base = meta('site-url').replace(/\/?$/, '/') + 'chat/';
+    var KEY = 'hwfr_chat', state = {}, timer = null, busy = false;
+    try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+    var save = function () { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private mode */ } };
+    var isOpen = function () { return !box.hidden; };
+    var error = function (msg) { errBox.textContent = msg || ''; errBox.classList.toggle('d-none', !msg); };
+    var setCsrf = function (hash) {
+      if (!hash) return;
+      var m = document.querySelector('meta[name="csrf-hash"]');
+      if (m) m.setAttribute('content', hash);
+      document.querySelectorAll('input[name="' + meta('csrf-name') + '"]').forEach(function (i) { i.value = hash; });
+    };
+    var headers = function () {
+      var h = { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json', 'X-Form-Token': meta('form-token') };
+      h[meta('csrf-header')] = meta('csrf-hash');
+      if (state.token) h['X-Chat-Token'] = state.token;
+      return h;
+    };
+    var add = function (m) {
+      if (m.id <= (state.lastId || 0)) return;
+      state.lastId = m.id;
+      var line = document.createElement('div');
+      line.className = 'chat-line chat-line-' + (m.sender === 'visitor' ? 'out' : 'in');
+      var text = document.createElement('div');
+      text.className = 'chat-text';
+      text.textContent = m.body; // text only, never HTML
+      var time = document.createElement('div');
+      time.className = 'chat-time';
+      time.textContent = (m.name ? m.name + ' · ' : '') + m.time;
+      line.appendChild(text); line.appendChild(time);
+      log.appendChild(line);
+      log.scrollTop = log.scrollHeight;
+    };
+    var showUnread = function (n) { badge.textContent = n > 9 ? '9+' : String(n); badge.classList.toggle('d-none', !n || isOpen()); };
+    var reset = function () {
+      state = {}; save();
+      Array.prototype.slice.call(log.querySelectorAll('.chat-line')).slice(1).forEach(function (el) { el.remove(); });
+      sendForm.classList.add('d-none'); startForm.classList.remove('d-none');
+    };
+    var active = function () { startForm.classList.add('d-none'); sendForm.classList.remove('d-none'); };
+
+    var poll = function () {
+      if (!state.token || document.hidden || busy) return;
+      fetch(base + 'messages?after=' + (state.lastId || 0) + (isOpen() ? '&read=1' : ''), { headers: headers(), credentials: 'same-origin' })
+        .then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (d) {
+          if (d.reset) { reset(); return; }
+          if (!d.ok) return;
+          d.messages.forEach(add); save();
+          showUnread(d.unread);
+        }).catch(function () {});
+    };
+    var schedule = function () {
+      clearInterval(timer);
+      if (state.token) timer = setInterval(poll, isOpen() ? 4000 : 30000);
+    };
+    var loadHistory = function () { state.lastId = 0; poll(); };
+
+    var toggle = function () {
+      var open = box.hidden;
+      box.hidden = !open;
+      launcher.setAttribute('aria-expanded', String(open));
+      root.classList.toggle('is-open', open);
+      if (open) {
+        showUnread(0);
+        poll();
+        (state.token ? sendForm : startForm).querySelector('input:not([tabindex]), textarea').focus();
+      } else {
+        launcher.focus();
+      }
+      schedule();
+    };
+    root.querySelectorAll('[data-chat-toggle]').forEach(function (b) { b.addEventListener('click', toggle); });
+    root.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isOpen()) toggle(); });
+
+    var post = function (url, fd, done) {
+      busy = true;
+      fetch(url, { method: 'POST', body: fd, headers: headers(), credentials: 'same-origin' })
+        .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+        .then(function (d) { busy = false; setCsrf(d.csrf); done(d); })
+        .catch(function () { busy = false; error('We could not reach the server. Please try again, or call or WhatsApp us.'); });
+    };
+
+    startForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = startForm.elements, name = f.name.value.trim(), mobile = mobileDigits(f.mobile.value), msg = f.message.value.trim();
+      if (name.length < 2) { error('Please enter your name.'); f.name.focus(); return; }
+      if (!MOBILE.test(mobile)) { error('Please enter a valid 10-digit Indian mobile number.'); f.mobile.focus(); return; }
+      if (!msg) { error('Please write a message.'); f.message.focus(); return; }
+      error('');
+      var fd = new FormData(startForm);
+      fd.set('mobile', mobile);
+      fd.append('source_page', location.pathname);
+      fd.append(meta('csrf-name'), meta('csrf-hash'));
+      post(base + 'start', fd, function (d) {
+        if (!d.ok) { error(d.fieldErrors ? Object.keys(d.fieldErrors).map(function (k) { return d.fieldErrors[k]; }).join(' ') : d.error); return; }
+        state = { token: d.token, lastId: 0 }; save();
+        d.messages.forEach(add); save();
+        startForm.reset(); active();
+        sendForm.elements.body.focus();
+        push({ event: 'chat_start' });
+        schedule();
+      });
+    });
+
+    var body = sendForm.elements.body;
+    body.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendForm.requestSubmit ? sendForm.requestSubmit() : sendForm.dispatchEvent(new Event('submit')); } });
+    sendForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!body.value.trim() || busy) return;
+      error('');
+      var fd = new FormData(sendForm);
+      fd.append(meta('csrf-name'), meta('csrf-hash'));
+      post(base + 'send', fd, function (d) {
+        if (d.reset) { reset(); error(d.error); return; }
+        if (!d.ok) { error(d.error || 'Your message was not sent. Please try again.'); return; }
+        add(d.message); save();
+        body.value = '';
+      });
+    });
+
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
+    if (state.token) { active(); loadHistory(); schedule(); }
+  })();
 })();

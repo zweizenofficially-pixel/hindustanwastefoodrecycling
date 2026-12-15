@@ -1,11 +1,24 @@
 <?= $this->extend('layouts/main') ?>
 <?= $this->section('content') ?>
-<?php $wa = whatsapp_link(); $areas = setting('service_areas', 'Kolkata'); ?>
+<?php
+$wa    = whatsapp_link();
+$areas = setting('service_areas', 'Kolkata');
+// Home page figures come only from Admin > Settings; nothing is shown until both number and label are filled in.
+$stats = [];
+for ($i = 1; $i <= 4; $i++) {
+    $value = trim((string) setting('home_stat_' . $i . '_value'));
+    $label = trim((string) setting('home_stat_' . $i . '_label'));
+    if ($label !== '' && preg_match('/^(\d{1,9}(?:\.\d{1,2})?)([+%]?)$/', $value, $m)) {
+        $stats[] = ['value' => $value, 'number' => $m[1], 'suffix' => $m[2], 'label' => $label];
+    }
+}
+?>
 
 <section class="hero hero-home">
+  <div class="hero-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
   <div class="container">
     <div class="row align-items-center g-5">
-      <div class="col-lg-7">
+      <div class="col-lg-7 hero-anim">
         <span class="eyebrow on-dark">Food waste collection &amp; recycling · <?= e($areas) ?></span>
         <h1 class="mb-4"><?= e($page['h1'] ?: 'Food Waste Recycling & Collection in Kolkata') ?></h1>
         <p class="lead mb-0"><?= e(($page['content'] ?? '') ?: 'We collect food waste from businesses and institutions, process it scientifically, and turn it into renewable biogas, with the remaining digestate processed for potential use in agriculture.') ?></p>
@@ -20,25 +33,55 @@
         </ul>
       </div>
       <div class="col-lg-5 d-none d-lg-block">
-        <div class="hero-visual">
-          <?= component('media', ['src' => 'assets/images/photos/home-hero.jpg', 'alt' => 'Anaerobic digestion tanks at a biogas facility', 'icon' => 'flame', 'ratio' => '4x5', 'eager' => true]) ?>
+        <div class="hero-visual-wrap" data-parallax="0.06">
+          <div class="hero-visual">
+            <?= component('media', ['src' => 'assets/images/photos/home-hero.jpg', 'alt' => 'Anaerobic digestion tanks at a biogas facility', 'icon' => 'flame', 'ratio' => '4x5', 'eager' => true]) ?>
+          </div>
+          <div class="hero-float-card" aria-hidden="true">
+            <span><?= icon('truck') ?> Collect</span><span class="hfc-arrow"></span><span><?= icon('flame') ?> Biogas</span><span class="hfc-arrow"></span><span><?= icon('sprout') ?> Soil</span>
+          </div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
+<?php if ($stats): ?>
+<section class="stats-band" aria-label="Key figures">
+  <div class="container">
+    <div class="row g-4 justify-content-center" data-reveal-group>
+      <?php foreach ($stats as $st): ?>
+        <div class="col-6 col-lg-3" data-reveal>
+          <div class="stat">
+            <span class="stat-value" data-count="<?= e($st['number']) ?>" data-suffix="<?= e($st['suffix']) ?>"><?= e($st['value']) ?></span>
+            <span class="stat-label"><?= e($st['label']) ?></span>
+          </div>
+        </div>
+      <?php endforeach ?>
+    </div>
+  </div>
+</section>
+<?php endif ?>
+
 <section class="section">
   <div class="container">
     <?= component('section_heading', ['eyebrow' => 'What we do', 'title' => 'From food waste to clean energy and organic agriculture', 'intro' => 'One managed chain, from your kitchen or facility to renewable energy and agricultural inputs.', 'center' => true]) ?>
-    <div class="row g-4">
+    <div class="process-flow" data-reveal aria-hidden="true">
+      <div class="pf-track"><span class="pf-fill"></span><span class="pf-pulse"></span></div>
+      <ol class="pf-nodes">
+        <?php foreach ([['truck', 'Collection'], ['recycle', 'Processing'], ['flame', 'Biogas'], ['sprout', 'Digestate']] as $n => [$icon, $label]): ?>
+          <li class="pf-node" style="--i: <?= $n ?>"><span class="pf-icon"><?= icon($icon) ?></span><span class="pf-label"><?= e($label) ?></span></li>
+        <?php endforeach ?>
+      </ol>
+    </div>
+    <div class="row g-4" data-reveal-group>
       <?php foreach ([
           ['truck', 'Food Waste Collection', 'Scheduled collection of food waste from restaurants, hotels, hospitals, caterers, institutions and food businesses.', 'food-waste-collection'],
           ['recycle', 'Scientific Processing', 'Organic waste is received, checked and prepared for controlled biological treatment instead of landfill.', 'food-waste-to-biogas'],
           ['flame', 'Renewable Biogas', 'Anaerobic digestion breaks down organic matter in sealed digesters to produce biogas, a renewable fuel.', 'food-waste-to-biogas'],
           ['sprout', 'Organic Fertilizer', 'The digestate left after digestion is processed for potential agricultural applications.', 'organic-fertilizer-agriculture'],
       ] as [$icon, $title, $text, $path]): ?>
-        <div class="col-md-6 col-xl-3"><?= component('service_card', compact('icon', 'title', 'text', 'path')) ?></div>
+        <div class="col-md-6 col-xl-3" data-reveal><?= component('service_card', compact('icon', 'title', 'text', 'path')) ?></div>
       <?php endforeach ?>
     </div>
   </div>
@@ -47,12 +90,12 @@
 <section class="section section-natural">
   <div class="container">
     <div class="row g-5 align-items-center">
-      <div class="col-lg-6 order-lg-2">
+      <div class="col-lg-6 order-lg-2" data-reveal="image">
         <?= component('media', ['src' => 'assets/images/photos/collection.jpg', 'alt' => 'Segregated food waste bins ready for collection at a commercial kitchen', 'icon' => 'truck', 'ratio' => '4x3']) ?>
       </div>
       <div class="col-lg-6">
         <?= component('section_heading', ['eyebrow' => 'How it works', 'title' => 'A simple process for your team', 'intro' => 'We keep it practical for busy kitchens and facilities.']) ?>
-        <div class="d-grid gap-4">
+        <div class="d-grid gap-4 steps-line" data-reveal-group>
           <?php foreach ([
               ['Tell us about your site', 'Share your establishment type, location and approximate daily food waste.'],
               ['Agree a collection plan', 'We confirm accepted waste types and a collection frequency that suits your operations.'],
@@ -70,7 +113,7 @@
 <section class="section">
   <div class="container">
     <?= component('section_heading', ['eyebrow' => 'Who we serve', 'title' => 'Built for commercial and institutional food waste', 'intro' => 'If your organisation produces food waste every day, we can help you manage it responsibly.']) ?>
-    <div class="row g-4">
+    <div class="row g-4" data-reveal-group>
       <?php foreach ([
           ['Restaurants & cafés', 'Kitchen preparation waste and plate waste from daily service.'],
           ['Hotels & banquets', 'Kitchens, buffets and event catering with variable volumes.'],
@@ -85,7 +128,7 @@
   </div>
 </section>
 
-<section class="section section-forest on-dark">
+<section class="section section-forest section-forest-motion on-dark">
   <div class="container">
     <div class="row g-5 align-items-center">
       <div class="col-lg-5">
@@ -94,14 +137,14 @@
         <p class="mb-0">When food waste is landfilled it decomposes without control. Processed through anaerobic digestion, the same material can produce renewable energy and an organic residue that can be put to further use.</p>
       </div>
       <div class="col-lg-7">
-        <div class="row g-3">
+        <div class="row g-3" data-reveal-group>
           <?php foreach ([
               ['recycle', 'Diverted from landfill', 'Organic waste goes to a treatment process instead of a dump site.'],
               ['flame', 'Renewable energy', 'Biogas can replace conventional fuels for heat or power.'],
               ['sprout', 'Back to the soil', 'Processed digestate has potential as an organic agricultural input.'],
               ['factory', 'Easier compliance', 'Segregation and documented collection support your waste-management responsibilities.'],
           ] as [$icon, $title, $text]): ?>
-            <div class="col-sm-6"><div class="tile"><?= icon($icon) ?><h3><?= e($title) ?></h3><p><?= e($text) ?></p></div></div>
+            <div class="col-sm-6" data-reveal><div class="tile"><?= icon($icon) ?><h3><?= e($title) ?></h3><p><?= e($text) ?></p></div></div>
           <?php endforeach ?>
         </div>
       </div>
@@ -112,7 +155,7 @@
 <section class="section">
   <div class="container">
     <div class="row g-5 align-items-center">
-      <div class="col-lg-6">
+      <div class="col-lg-6" data-reveal="image">
         <?= component('media', ['src' => 'assets/images/photos/industrial.jpg', 'alt' => 'Food processing facility with organic by-product streams', 'icon' => 'factory', 'ratio' => '4x3']) ?>
       </div>
       <div class="col-lg-6">

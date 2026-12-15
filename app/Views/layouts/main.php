@@ -58,6 +58,7 @@ $ogImage   = base_url($seo['image'] ?? setting('default_og_image', 'assets/image
 
   <?= $this->include('partials/footer') ?>
   <?= $this->include('partials/whatsapp_float') ?>
+  <?= $this->include('partials/chat_widget') ?>
 
   <script src="<?= asset('assets/vendor/bootstrap/bootstrap.bundle.min.js') ?>" defer></script>
   <script src="<?= asset('assets/js/app.js') ?>" defer></script>
