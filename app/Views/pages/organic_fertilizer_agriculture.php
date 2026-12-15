@@ -2,6 +2,7 @@
 <?= $this->section('content') ?>
 
 <?= component('page_hero', [
+    'scene' => 'fertilizer',
     'eyebrow' => 'Organic fertilizer & agriculture', 'title' => $page['h1'] ?: 'Organic Fertilizer and Agriculture',
     'description' => ($page['content'] ?? '') ?: 'After biogas is produced, the remaining digestate is processed for potential use as an organic input for agriculture, closing the loop from food to soil.',
     'crumbs' => [['Organic Fertilizer & Agriculture', 'organic-fertilizer-agriculture']], 'image' => 'assets/images/photos/agriculture-hero.jpg',

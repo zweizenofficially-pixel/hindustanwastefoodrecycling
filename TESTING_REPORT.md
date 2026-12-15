@@ -22,6 +22,9 @@ Run with `vendor/bin/phpunit` (separate `hwfr_test` database, rebuilt by migrati
 Visitor start, send and poll; only the matching token reads a conversation; validation, honeypot and form token on start; admin inbox, reply and visitor receiving it; status change; Editor role refused (403); save chat as enquiry; home figures hidden until filled in; chat switched off from Settings.
 Browser check: hero entrance, process-flow line and node animation, chat started from the widget and message shown, no console errors.
 
+### Animated scenes
+Five inline SVG animations (collection truck, biogas digester and flame, plants growing from digestate, industrial conveyor, recycling loop) checked in the browser on desktop and a 375 px phone view; they play only while on screen and are off for reduced-motion users. No console errors. SeoTest still passes for all pages.
+
 ## 2. Manual browser checks (built-in Chromium)
 
 | Check | Result |

@@ -134,7 +134,8 @@ for ($i = 1; $i <= 4; $i++) {
       <div class="col-lg-5">
         <span class="eyebrow on-dark">Why it matters</span>
         <h2 class="mb-3">Food waste is a resource, not rubbish</h2>
-        <p class="mb-0">When food waste is landfilled it decomposes without control. Processed through anaerobic digestion, the same material can produce renewable energy and an organic residue that can be put to further use.</p>
+        <p class="mb-4">When food waste is landfilled it decomposes without control. Processed through anaerobic digestion, the same material can produce renewable energy and an organic residue that can be put to further use.</p>
+        <?= component('scene', ['scene' => 'cycle']) ?>
       </div>
       <div class="col-lg-7">
         <div class="row g-3" data-reveal-group>

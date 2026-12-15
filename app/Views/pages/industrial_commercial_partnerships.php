@@ -2,6 +2,7 @@
 <?= $this->section('content') ?>
 
 <?= component('page_hero', [
+    'scene' => 'industry',
     'eyebrow' => 'Industrial & commercial partnerships', 'title' => $page['h1'] ?: 'Industrial and Commercial Partnerships',
     'description' => ($page['content'] ?? '') ?: 'For food processors, hospitality groups, institutions and other large organic waste generators that need a structured, dependable programme.',
     'crumbs' => [['Industrial & Commercial Partnerships', 'industrial-commercial-partnerships']], 'image' => 'assets/images/photos/industrial-hero.jpg',

@@ -351,3 +351,67 @@ h3, .h3 { font-size: clamp(1.2rem, 1.8vw, 1.45rem); }
 @keyframes floatY { 50% { transform: translateY(-8px); } }
 @keyframes drift { to { transform: translate(40px, 30px) scale(1.12); } }
 @keyframes pulseRun { 0% { left: 0; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { left: calc(100% - 10px); opacity: 0; } }
+
+/* ---------- Animated scenes (components/scene) ----------
+   Paused until on screen (.is-playing from app.js). The global reduced-motion rule switches them off. */
+.scene { margin: 0; padding: clamp(.75rem, 2vw, 1.25rem); border-radius: calc(var(--hw-radius) * 1.25); background: linear-gradient(160deg, rgba(20,83,45,.82), rgba(14,59,32,.9)); backdrop-filter: blur(6px); box-shadow: 0 24px 50px -24px rgba(0,0,0,.6); border: 1px solid rgba(143, 217, 163, .18); }
+.scene svg { display: block; width: 100%; height: auto; }
+.scene * { transform-box: view-box; }
+.scene [class^="s-"], .scene [class*=" s-"] { animation-play-state: paused !important; }
+.scene.is-playing [class^="s-"], .scene.is-playing [class*=" s-"] { animation-play-state: running !important; }
+.hero-scene { max-width: 460px; margin-left: auto; }
+.s-d2 { animation-delay: .6s !important; } .s-d3 { animation-delay: 1.2s !important; } .s-d4 { animation-delay: 1.8s !important; } .s-d5 { animation-delay: 2.4s !important; }
+
+/* collection */
+.s-win { animation: sWin 4s ease-in-out infinite; }
+.s-truck { animation: sBob .5s ease-in-out infinite alternate; }
+.s-wheel { animation: sSpin 1s linear infinite; transform-box: view-box; }
+.s-road { animation: sRoad 1s linear infinite; }
+.s-lift { animation: sLift 6s ease-in-out infinite; transform-origin: 207px 260px; }
+.s-crumbs { opacity: 0; animation: sCrumbs 6s ease-in infinite; }
+@keyframes sBob { to { transform: translateY(-1.5px); } }
+@keyframes sSpin { to { transform: rotate(360deg); } }
+@keyframes sRoad { to { stroke-dashoffset: -50; } }
+@keyframes sWin { 0%, 100% { fill-opacity: .22; } 50% { fill-opacity: .6; } }
+@keyframes sLift { 0%, 18% { transform: none; } 38% { transform: translate(12px, -88px); } 50%, 62% { transform: translate(18px, -96px) rotate(-120deg); } 78% { transform: translate(12px, -88px); } 96%, 100% { transform: none; } }
+@keyframes sCrumbs { 0%, 48% { opacity: 0; transform: none; } 54% { opacity: 1; } 66% { opacity: 0; transform: translate(10px, 20px); } 100% { opacity: 0; } }
+
+/* biogas */
+.s-flow { animation: sFlow 1.2s linear infinite; }
+.s-gas { animation-duration: .9s; }
+.s-wave { animation: sWave 4s linear infinite; }
+.s-bub { animation: sBub 3s ease-in infinite; }
+.s-flame { animation: sFlame .35s ease-in-out infinite alternate; transform-origin: 352px 122px; }
+@keyframes sFlow { to { stroke-dashoffset: -32; } }
+@keyframes sWave { to { transform: translateX(-120px); } }
+@keyframes sBub { 0% { transform: none; opacity: 0; } 15% { opacity: 1; } 85% { opacity: .9; } 100% { transform: translateY(-110px); opacity: 0; } }
+@keyframes sFlame { from { transform: scale(1, 1); } to { transform: scale(.92, 1.08) skewX(-3deg); } }
+
+/* fertilizer */
+.s-sun { animation: sSpin 30s linear infinite; }
+.s-drop { animation: sDrop 1.8s ease-in infinite; }
+.s-stem { stroke-dasharray: 100; animation: sStem 7s ease-out infinite; }
+.s-leaf { animation: sLeaf 7s ease-out infinite; }
+.s-l2 { animation-name: sLeaf2; } .s-l3 { animation-name: sLeaf3; }
+.s-p1 * { animation-delay: .5s; } .s-p2 * { animation-delay: 1s; }
+@keyframes sDrop { 0% { transform: none; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(130px); opacity: 0; } }
+@keyframes sStem { 0% { stroke-dashoffset: 100; } 30%, 88% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes sLeaf { 0%, 18% { transform: scale(0); } 34%, 88% { transform: scale(1); } 100% { transform: scale(1); opacity: 0; } }
+@keyframes sLeaf2 { 0%, 26% { transform: scale(0); } 42%, 88% { transform: scale(1); } 100% { transform: scale(1); opacity: 0; } }
+@keyframes sLeaf3 { 0%, 32% { transform: scale(0); } 48%, 88% { transform: scale(1); } 100% { transform: scale(1); opacity: 0; } }
+
+/* industry */
+.s-roller { animation: sSpin 1.2s linear infinite; }
+.s-crates { animation: sCrates 3s linear infinite; }
+.s-steam circle { animation: sSteam 3s ease-out infinite; }
+.s-needle { animation: sNeedle 2.4s ease-in-out infinite alternate; }
+@keyframes sCrates { from { transform: none; } to { transform: translateX(60px); } }
+@keyframes sSteam { 0% { transform: none; opacity: .6; } 100% { transform: translate(14px, -30px) scale(1.6); opacity: 0; } }
+@keyframes sNeedle { from { transform: rotate(-50deg); } to { transform: rotate(60deg); } }
+
+/* cycle */
+.s-orbit { animation: sSpin 8s linear infinite; }
+.s-ring { animation: sSpin 8s linear infinite; }
+.s-node { animation: sNode 8s ease-in-out infinite; }
+.s-n1 { animation-delay: 2s; } .s-n2 { animation-delay: 4s; } .s-n3 { animation-delay: 6s; }
+@keyframes sNode { 0%, 20%, 100% { transform: none; } 6% { transform: scale(1.12); } }

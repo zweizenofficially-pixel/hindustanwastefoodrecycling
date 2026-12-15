@@ -3,6 +3,7 @@
 <?php $areas = setting('service_areas', 'Kolkata'); ?>
 
 <?= component('page_hero', [
+    'scene' => 'collection',
     'eyebrow' => 'Food waste collection', 'title' => $page['h1'] ?: 'Commercial Food Waste Collection in Kolkata',
     'description' => ($page['content'] ?? '') ?: 'Scheduled food waste collection for restaurants, hotels, hospitals, caterers and institutions in ' . $areas . ', with the waste sent for biogas and organic processing.',
     'crumbs' => [['Food Waste Collection', 'food-waste-collection']], 'image' => 'assets/images/photos/collection-hero.jpg',

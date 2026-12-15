@@ -44,6 +44,15 @@
     window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(applyParallax); } }, { passive: true });
   }
 
+  // Animated scenes play only while visible, to keep scrolling smooth and save battery.
+  var scenes = document.querySelectorAll('[data-scene]');
+  if (scenes.length && !reduceMotion && 'IntersectionObserver' in window) {
+    var so = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { en.target.classList.toggle('is-playing', en.isIntersecting); });
+    }, { threshold: 0.15 });
+    scenes.forEach(function (el) { so.observe(el); });
+  }
+
   // Reveal-on-scroll (CSS disables it for prefers-reduced-motion)
   var items = document.querySelectorAll('[data-reveal], .steps-line');
   if ('IntersectionObserver' in window && items.length) {
