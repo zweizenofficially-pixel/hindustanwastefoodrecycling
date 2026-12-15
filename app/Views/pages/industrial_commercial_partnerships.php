@@ -15,11 +15,11 @@
     <div class="row g-4">
       <?php foreach ([
           ['factory', 'Food & beverage processing', 'Organic by-products and off-specification food from production lines.'],
-          ['truck', 'Hospitality groups', 'Hotels, restaurant chains and banquet operators across several sites.'],
-          ['recycle', 'Institutions & campuses', 'Hospitals, universities, corporate campuses and residential institutions.'],
-          ['sprout', 'Retail & markets', 'Supermarkets, wholesale markets and food distribution centres.'],
-      ] as [$icon, $title, $text]): ?>
-        <div class="col-md-6 col-xl-3"><?= component('service_card', compact('icon', 'title', 'text')) ?></div>
+          ['network', 'Hospitality groups', 'Hotels, restaurant chains and banquet operators across several sites.'],
+          ['campus', 'Institutions & campuses', 'Hospitals, universities, corporate campuses and residential institutions.'],
+          ['market', 'Retail & markets', 'Supermarkets, wholesale markets and food distribution centres.'],
+      ] as [$motif, $title, $text]): ?>
+        <div class="col-md-6 col-xl-3"><?= component('service_card', compact('motif', 'title', 'text')) ?></div>
       <?php endforeach ?>
     </div>
   </div>
@@ -38,7 +38,7 @@
           <li>Collection records to support your waste-management reporting</li>
         </ul>
       </div>
-      <div class="col-lg-6"><?= component('media', ['src' => 'assets/images/photos/industrial.jpg', 'alt' => 'Food processing facility with organic by-product streams', 'icon' => 'factory']) ?></div>
+      <div class="col-lg-6" data-reveal><?= component('scene', ['scene' => 'network']) ?></div>
     </div>
   </div>
 </section>
@@ -47,10 +47,10 @@
   <div class="container">
     <?= component('section_heading', ['eyebrow' => 'Getting started', 'title' => 'How a partnership begins']) ?>
     <div class="flow">
-      <div class="flow-item" data-reveal><h3>Initial enquiry</h3><p>Share your company, industry, locations, daily quantity and waste type.</p></div>
-      <div class="flow-item" data-reveal><h3>Discussion</h3><p>We review your requirements and the waste streams involved.</p></div>
-      <div class="flow-item" data-reveal><h3>Proposal</h3><p>We propose a collection plan and terms suited to your operation.</p></div>
-      <div class="flow-item" data-reveal><h3>Onboarding</h3><p>Segregation set-up at site, then scheduled collection begins.</p></div>
+      <div class="flow-item" data-reveal><?= component('motif', ['motif' => 'enquiry']) ?><h3>Initial enquiry</h3><p>Share your company, industry, locations, daily quantity and waste type.</p></div>
+      <div class="flow-item" data-reveal><?= component('motif', ['motif' => 'discuss']) ?><h3>Discussion</h3><p>We review your requirements and the waste streams involved.</p></div>
+      <div class="flow-item" data-reveal><?= component('motif', ['motif' => 'proposal']) ?><h3>Proposal</h3><p>We propose a collection plan and terms suited to your operation.</p></div>
+      <div class="flow-item" data-reveal><?= component('motif', ['motif' => 'onboard']) ?><h3>Onboarding</h3><p>Segregation set-up at site, then scheduled collection begins.</p></div>
     </div>
   </div>
 </section>

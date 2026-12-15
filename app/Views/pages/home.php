@@ -90,19 +90,22 @@ for ($i = 1; $i <= 4; $i++) {
 <section class="section section-natural">
   <div class="container">
     <div class="row g-5 align-items-center">
-      <div class="col-lg-6 order-lg-2" data-reveal="image">
-        <?= component('media', ['src' => 'assets/images/photos/collection.jpg', 'alt' => 'Segregated food waste bins ready for collection at a commercial kitchen', 'icon' => 'truck', 'ratio' => '4x3']) ?>
+      <div class="col-lg-6 order-lg-2" data-reveal>
+        <?= component('scene', ['scene' => 'collection']) ?>
       </div>
       <div class="col-lg-6">
         <?= component('section_heading', ['eyebrow' => 'How it works', 'title' => 'A simple process for your team', 'intro' => 'We keep it practical for busy kitchens and facilities.']) ?>
-        <div class="d-grid gap-4 steps-line" data-reveal-group>
+        <div class="d-grid gap-4 steps-line steps-motif" data-reveal-group>
           <?php foreach ([
-              ['Tell us about your site', 'Share your establishment type, location and approximate daily food waste.'],
-              ['Agree a collection plan', 'We confirm accepted waste types and a collection frequency that suits your operations.'],
-              ['Segregate and hand over', 'Your team keeps food waste separate; we collect it on schedule.'],
-              ['Processed, not dumped', 'Collected waste goes to biological processing for biogas and digestate.'],
-          ] as $n => [$title, $text]): ?>
-            <div class="step" data-reveal><span class="step-num"><?= $n + 1 ?></span><h3 class="h5 mb-1"><?= e($title) ?></h3><p class="mb-0 text-muted-hw"><?= e($text) ?></p></div>
+              ['site', 'Tell us about your site', 'Share your establishment type, location and approximate daily food waste.'],
+              ['plan', 'Agree a collection plan', 'We confirm accepted waste types and a collection frequency that suits your operations.'],
+              ['segregate', 'Segregate and hand over', 'Your team keeps food waste separate; we collect it on schedule.'],
+              ['process', 'Processed, not dumped', 'Collected waste goes to biological processing for biogas and digestate.'],
+          ] as $n => [$motif, $title, $text]): ?>
+            <div class="step step-motif" data-reveal>
+              <span class="motif-wrap"><span class="step-badge"><?= $n + 1 ?></span><?= component('motif', ['motif' => $motif]) ?></span>
+              <div><h3 class="h5 mb-1"><?= e($title) ?></h3><p class="mb-0 text-muted-hw"><?= e($text) ?></p></div>
+            </div>
           <?php endforeach ?>
         </div>
       </div>
@@ -156,16 +159,16 @@ for ($i = 1; $i <= 4; $i++) {
 <section class="section">
   <div class="container">
     <div class="row g-5 align-items-center">
-      <div class="col-lg-6" data-reveal="image">
-        <?= component('media', ['src' => 'assets/images/photos/industrial.jpg', 'alt' => 'Food processing facility with organic by-product streams', 'icon' => 'factory', 'ratio' => '4x3']) ?>
+      <div class="col-lg-6" data-reveal>
+        <?= component('scene', ['scene' => 'network']) ?>
       </div>
       <div class="col-lg-6">
         <?= component('section_heading', ['eyebrow' => 'For industry', 'title' => 'Industrial and commercial partnerships', 'intro' => 'Food processors, hospitality groups and institutions with larger or multi-site volumes can work with us on a structured programme.']) ?>
-        <ul class="check-list mb-4">
-          <li>Collection planning matched to your production schedule</li>
-          <li>Guidance on segregation at source</li>
-          <li>A single point of contact for your sites</li>
-        </ul>
+        <div class="d-grid gap-3 mb-4" data-reveal-group>
+          <?php foreach ([['factory', 'Collection planning matched to your production schedule'], ['segregate', 'Guidance on segregation at source'], ['network', 'A single point of contact for your sites']] as [$motif, $text]): ?>
+            <div class="d-flex align-items-center gap-3" data-reveal><?= component('motif', ['motif' => $motif, 'small' => true]) ?><span class="fw-semibold"><?= e($text) ?></span></div>
+          <?php endforeach ?>
+        </div>
         <a class="btn btn-outline-forest" href="<?= site_url('industrial-commercial-partnerships') ?>">Explore partnerships <?= icon('arrow') ?></a>
       </div>
     </div>

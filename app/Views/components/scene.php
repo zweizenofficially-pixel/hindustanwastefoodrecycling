@@ -75,6 +75,23 @@ $scene ??= 'cycle';
       </g>
     <?php endforeach ?>
   </svg>
+<?php elseif ($scene === 'network'): ?>
+  <svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg" focusable="false">
+    <?php $sites = [[70, 60, 'HOTELS'], [70, 150, 'FACTORY'], [70, 240, 'CAMPUS']]; ?>
+    <?php foreach ($sites as $n => [$x, $y, $label]): ?>
+      <path d="M<?= $x + 46 ?> <?= $y ?>C240 <?= $y ?> 250 150 360 150" fill="none" stroke="#8FD9A3" stroke-opacity=".25" stroke-width="10" stroke-linecap="round"/>
+      <path class="s-route s-r<?= $n ?>" d="M<?= $x + 46 ?> <?= $y ?>C240 <?= $y ?> 250 150 360 150" fill="none" stroke="#22A447" stroke-width="4" stroke-dasharray="3 16" stroke-linecap="round"/>
+      <g class="s-site s-r<?= $n ?>" style="transform-origin: <?= $x ?>px <?= $y ?>px">
+        <rect x="<?= $x - 40 ?>" y="<?= $y - 26 ?>" width="86" height="52" rx="10" fill="#0E3B20" stroke="#8FD9A3" stroke-opacity=".45"/>
+        <text x="<?= $x + 3 ?>" y="<?= $y + 4 ?>" fill="#fff" font-size="12" font-weight="800" text-anchor="middle" font-family="Manrope, sans-serif" letter-spacing="1"><?= $label ?></text>
+      </g>
+    <?php endforeach ?>
+    <circle class="s-hub" cx="400" cy="150" r="50" fill="none" stroke="#22A447" stroke-width="3" style="transform-origin: 400px 150px"/>
+    <circle cx="400" cy="150" r="44" fill="#14532D" stroke="#8FD9A3" stroke-opacity=".6" stroke-width="2"/>
+    <text x="400" y="146" fill="#fff" font-size="12" font-weight="800" text-anchor="middle" font-family="Manrope, sans-serif">ONE</text>
+    <text x="400" y="162" fill="#8FD9A3" font-size="11" font-weight="700" text-anchor="middle" font-family="Manrope, sans-serif">PROGRAMME</text>
+    <g class="s-doc"><rect x="214" y="18" width="52" height="64" rx="6" fill="#F3F7F1"/><path d="M224 34h32M224 44h32M224 54h20" stroke="#14532D" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/><circle cx="252" cy="68" r="9" fill="#22A447"/><path d="M247.5 68l3 3 6-6" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g>
+  </svg>
 <?php elseif ($scene === 'industry'): ?>
   <svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg" focusable="false">
     <path d="M20 250V130l50 32v-32l50 32v-32l50 32V70h34v180z" fill="#0E3B20" stroke="#8FD9A3" stroke-opacity=".4"/>

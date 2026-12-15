@@ -357,8 +357,8 @@ h3, .h3 { font-size: clamp(1.2rem, 1.8vw, 1.45rem); }
 .scene { margin: 0; padding: clamp(.75rem, 2vw, 1.25rem); border-radius: calc(var(--hw-radius) * 1.25); background: linear-gradient(160deg, rgba(20,83,45,.82), rgba(14,59,32,.9)); backdrop-filter: blur(6px); box-shadow: 0 24px 50px -24px rgba(0,0,0,.6); border: 1px solid rgba(143, 217, 163, .18); }
 .scene svg { display: block; width: 100%; height: auto; }
 .scene * { transform-box: view-box; }
-.scene [class^="s-"], .scene [class*=" s-"] { animation-play-state: paused !important; }
-.scene.is-playing [class^="s-"], .scene.is-playing [class*=" s-"] { animation-play-state: running !important; }
+[data-scene] [class^="s-"], [data-scene] [class*=" s-"] { animation-play-state: paused !important; }
+[data-scene].is-playing [class^="s-"], [data-scene].is-playing [class*=" s-"] { animation-play-state: running !important; }
 .hero-scene { max-width: 460px; margin-left: auto; }
 .s-d2 { animation-delay: .6s !important; } .s-d3 { animation-delay: 1.2s !important; } .s-d4 { animation-delay: 1.8s !important; } .s-d5 { animation-delay: 2.4s !important; }
 
@@ -415,3 +415,74 @@ h3, .h3 { font-size: clamp(1.2rem, 1.8vw, 1.45rem); }
 .s-node { animation: sNode 8s ease-in-out infinite; }
 .s-n1 { animation-delay: 2s; } .s-n2 { animation-delay: 4s; } .s-n3 { animation-delay: 6s; }
 @keyframes sNode { 0%, 20%, 100% { transform: none; } 6% { transform: scale(1.12); } }
+
+/* network scene (partnership programme) */
+.s-route { animation: sRoute 1.4s linear infinite; }
+.s-hub { animation: sHub 2.4s ease-out infinite; }
+.s-site { animation: sNode 6s ease-in-out infinite; }
+.s-r1 { animation-delay: .4s; } .s-r2 { animation-delay: .8s; }
+.s-site.s-r1 { animation-delay: 2s; } .s-site.s-r2 { animation-delay: 4s; }
+.s-doc { animation: sDoc 4s ease-in-out infinite; }
+@keyframes sRoute { to { stroke-dashoffset: -38; } }
+@keyframes sHub { 0% { transform: scale(.9); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
+@keyframes sDoc { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+/* ---------- Motifs: small animated icons for steps and cards (components/motif) ---------- */
+.motif { display: inline-block; flex-shrink: 0; width: 76px; height: 76px; }
+.motif svg { display: block; width: 100%; height: 100%; }
+.motif * { transform-box: view-box; }
+.s-md2 { animation-delay: .35s !important; } .s-md3 { animation-delay: .7s !important; }
+.s-dot { animation: mDot 1.2s ease-in-out infinite; }
+.s-bounce { animation: mBounce 1.6s ease-in-out infinite; }
+.s-shadow { animation: mShadow 1.6s ease-in-out infinite; transform-origin: 72px 42px; }
+.s-tick { stroke-dasharray: 1; animation: mTick 4.5s ease-out infinite; }
+.s-t1 { animation-delay: .5s; } .s-t2 { animation-delay: 1s; }
+.s-fall { animation: mFall 2.4s ease-in infinite; }
+.s-lid { animation: mLid 2.4s ease-in-out infinite; transform-origin: 24px 42px; }
+.s-mflame { animation: sFlame .4s ease-in-out infinite alternate; transform-origin: 78px 24px; }
+.s-mbub { animation: mBub 2.2s ease-in infinite; }
+.s-puff { animation: mPuff 2.6s ease-out infinite; transform-origin: 66px 18px; }
+.s-mwin { animation: sWin 3s ease-in-out infinite; }
+.s-belt { animation: mBelt .9s linear infinite; }
+.s-pulse { animation: mPulse 2s ease-out infinite; transform-origin: 48px 50px; }
+.s-hop { animation: mHop 2s ease-in-out infinite; }
+.s-h1 { animation-delay: .25s; } .s-h2 { animation-delay: .5s; } .s-h3 { animation-delay: .75s; }
+.s-steam2 { animation: mSteam 2s ease-out infinite; }
+.s-fly { animation: mFly 3s ease-in-out infinite; }
+.s-trail { animation: mBelt 1.2s linear infinite; }
+.s-badge { animation: mBadge 3s ease-out infinite; transform-origin: 76px 58px; }
+.s-pop1 { animation: mPop 4s ease-in-out infinite; transform-origin: 20px 60px; }
+.s-pop2 { animation: mPop 4s ease-in-out 1s infinite; transform-origin: 78px 82px; }
+.s-write { stroke-dasharray: 1; animation: mWrite 4.5s ease-out infinite; }
+.s-w1 { animation-delay: .35s; } .s-w2 { animation-delay: .7s; } .s-w3 { animation-delay: 1.05s; }
+.s-stamp { animation: mStamp 4.5s ease-out infinite; transform-origin: 64px 72px; }
+.motif-onboard .s-stamp, .s-arrive ~ .s-stamp { transform-origin: 72px 24px; }
+.s-arrive { animation: mArrive 4.5s ease-out infinite; }
+@keyframes mDot { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+@keyframes mBounce { 0%, 100% { transform: none; } 50% { transform: translateY(-6px); } }
+@keyframes mShadow { 0%, 100% { transform: none; } 50% { transform: scale(.7); } }
+@keyframes mTick { 0%, 15% { stroke-dashoffset: 1; } 30%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes mFall { 0% { transform: translateY(-6px); opacity: 0; } 15% { opacity: 1; } 70% { transform: translateY(32px); opacity: 1; } 80%, 100% { transform: translateY(38px); opacity: 0; } }
+@keyframes mLid { 0%, 10%, 85%, 100% { transform: none; } 25%, 70% { transform: rotate(-24deg); } }
+@keyframes mBub { 0% { transform: none; opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-20px); opacity: 0; } }
+@keyframes mPuff { 0% { transform: none; opacity: .8; } 100% { transform: translate(6px, -14px) scale(1.8); opacity: 0; } }
+@keyframes mBelt { to { stroke-dashoffset: -14; } }
+@keyframes mPulse { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(2.2); opacity: 0; } }
+@keyframes mHop { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-5px); } }
+@keyframes mSteam { 0% { transform: none; opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-8px); opacity: 0; } }
+@keyframes mFly { 0% { transform: translate(-30px, 30px) scale(.7); opacity: 0; } 20% { opacity: 1; } 55%, 75% { transform: none; opacity: 1; } 100% { transform: translate(-6px, 30px) scale(.6); opacity: 0; } }
+@keyframes mBadge { 0%, 70% { transform: scale(0); } 80% { transform: scale(1.25); } 90%, 100% { transform: scale(1); } }
+@keyframes mPop { 0%, 100% { transform: scale(.85); opacity: .5; } 20%, 50% { transform: scale(1); opacity: 1; } }
+@keyframes mWrite { 0%, 10% { stroke-dashoffset: 1; } 30%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes mStamp { 0%, 45% { transform: scale(0); } 55% { transform: scale(1.2); } 62%, 92% { transform: scale(1); } 100% { transform: scale(1); opacity: 0; } }
+@keyframes mArrive { 0% { transform: translateX(50px); opacity: 0; } 15% { opacity: 1; } 40%, 90% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+
+/* Steps and cards that carry a motif */
+.step-motif { display: flex; gap: 1.1rem; align-items: flex-start; padding-left: 0; }
+.step-motif .motif { position: relative; }
+.step-motif .motif-wrap { position: relative; flex-shrink: 0; }
+.step-motif .step-badge { position: absolute; top: -6px; left: -6px; z-index: 1; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--hw-forest); color: #fff; font: 800 .78rem var(--hw-font-head); box-shadow: 0 0 0 3px var(--hw-natural); }
+.steps-motif.steps-line::before { left: 37px; top: 2.5rem; bottom: 2.5rem; }
+.service-card .card-motif { margin-bottom: 1.1rem; }
+.flow-item .motif { width: 64px; height: 64px; margin-bottom: .75rem; }
+.motif-sm { width: 52px; height: 52px; }
