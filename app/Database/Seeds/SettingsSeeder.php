@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Database\Seeds;
+
+use CodeIgniter\CLI\CLI;
+use CodeIgniter\Database\Seeder;
+
+/**
+ * Initial website settings. Only details the business supplied are filled in;
+ * everything else starts empty and is set from Admin > Settings. Existing values are never overwritten.
+ */
+class SettingsSeeder extends Seeder
+{
+    public function run()
+    {
+        // [group, key, value, is_secret]
+        $settings = [
+            ['company', 'company_name', 'Hindustan Waste Food Recycling', 0],
+            ['company', 'tagline', 'From Food Waste to Clean Energy & Organic Agriculture', 0],
+            ['company', 'legal_name', '', 0],               // PENDING: registered entity name
+            ['contact', 'phone', '+91 81000 71725', 0],
+            ['contact', 'whatsapp_number', '918100071725', 0], // international format, digits only, for wa.me
+            ['contact', 'whatsapp_message', 'Hello, I am interested in giving my food waste to Hindustan Waste Food Recycling. Please share the collection process and details.', 0],
+            ['contact', 'email', 'zns@gmail.com', 0],
+            ['contact', 'lead_notify_email', 'zns@gmail.com', 0],
+            ['contact', 'address', '', 0],                  // PENDING: full address
+            ['contact', 'service_areas', 'Kolkata', 0],
+            ['social', 'facebook_url', '', 0],
+            ['social', 'instagram_url', '', 0],
+            ['social', 'linkedin_url', '', 0],
+            ['social', 'youtube_url', '', 0],
+            ['social', 'x_url', '', 0],
+            ['smtp', 'smtp_host', '', 0],
+            ['smtp', 'smtp_port', '587', 0],
+            ['smtp', 'smtp_user', '', 0],
+            ['smtp', 'smtp_pass', '', 1],
+            ['smtp', 'smtp_crypto', 'tls', 0],
+            ['smtp', 'mail_from_email', '', 0],
+            ['smtp', 'mail_from_name', 'Hindustan Waste Food Recycling', 0],
+            ['analytics', 'ga4_id', '', 0],
+            ['analytics', 'gtm_id', '', 0],
+            ['site', 'maintenance_mode', '0', 0],
+            ['site', 'default_og_image', 'assets/images/brand/logo-horizontal-source.jpg', 0],
+        ];
+
+        $now = date('Y-m-d H:i:s');
+        $t   = $this->db->table('website_settings');
+        $added = 0;
+        foreach ($settings as [$group, $key, $value, $secret]) {
+            if ($t->where('key', $key)->countAllResults() === 0) {
+                $t->insert(['group' => $group, 'key' => $key, 'value' => $value, 'is_secret' => $secret, 'created_at' => $now, 'updated_at' => $now]);
+                $added++;
+            }
+        }
+        CLI::write("Settings: {$added} added");
+    }
+}
