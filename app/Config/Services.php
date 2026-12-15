@@ -29,4 +29,13 @@ class Services extends BaseService
      *     return new \CodeIgniter\Example();
      * }
      */
+
+    public static function settings(bool $getShared = true): \App\Libraries\Settings
+    {
+        if ($getShared) {
+            return static::getSharedInstance('settings');
+        }
+
+        return new \App\Libraries\Settings();
+    }
 }

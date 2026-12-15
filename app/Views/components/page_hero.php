@@ -1,0 +1,26 @@
+<?php
+/**
+ * Inner-page hero with breadcrumb.
+ * @var string      $eyebrow
+ * @var string      $title       the page H1
+ * @var string|null $description
+ * @var array       $crumbs      see components/breadcrumb
+ * @var string|null $image       optional background image path (under public/)
+ * @var string|null $imageAlt
+ * @var string|null $actions     HTML for buttons
+ */
+?>
+<section class="hero hero-inner">
+  <?php if (! empty($image)): ?>
+    <div class="hero-media"><img src="<?= asset($image) ?>" alt="<?= e($imageAlt ?? '') ?>" fetchpriority="high"></div>
+  <?php endif ?>
+  <div class="container">
+    <?= component('breadcrumb', ['crumbs' => $crumbs ?? []]) ?>
+    <div class="col-lg-8 px-0">
+      <?php if (! empty($eyebrow)): ?><span class="eyebrow on-dark"><?= e($eyebrow) ?></span><?php endif ?>
+      <h1 class="mb-3"><?= e($title) ?></h1>
+      <?php if (! empty($description)): ?><p class="lead mb-0"><?= e($description) ?></p><?php endif ?>
+      <?php if (! empty($actions)): ?><div class="d-flex flex-wrap gap-3 mt-4"><?= $actions ?></div><?php endif ?>
+    </div>
+  </div>
+</section>
