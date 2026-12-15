@@ -14,6 +14,10 @@ $ogImage   = base_url($seo['image'] ?? setting('default_og_image', 'assets/image
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-name" content="<?= csrf_token() ?>">
+  <meta name="csrf-header" content="<?= csrf_header() ?>">
+  <meta name="csrf-hash" content="<?= csrf_hash() ?>">
+  <meta name="form-token" content="<?= \App\Libraries\FormGuard::token() ?>">
   <title><?= e($title) ?></title>
   <?php if (! empty($seo['description'])): ?><meta name="description" content="<?= e($seo['description']) ?>"><?php endif ?>
   <meta name="robots" content="<?= e($seo['robots'] ?? 'index, follow') ?>">

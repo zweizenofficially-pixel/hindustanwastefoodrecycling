@@ -16,62 +16,63 @@ As you asked, the backend follows the existing `zweizenofficially-pixel/kivotec-
 | Models `ContactEnquiryModel`, `PageModel`, `PostModel`, `MediaModel`, `SettingModel`, `AdminUserModel` | Adapted to this schema |
 | Not reused | Razorpay/payments, careers, portfolio, markets, SEO-audit and WAF/GeoIp extras that this site does not need |
 
-## Folder layout
+## Folder layout (as built; Phase 6+ items marked)
 
 ```
 app/
-  Config/        Routes.php, Filters.php, Hwfr.php (app constants)
-  Controllers/
-    Site/        PageController, BlogController, SitemapController
-    Enquiry/     CollectionEnquiryController, IndustrialEnquiryController, ContactEnquiryController, ClickController
-    Auth/        LoginController
-    Admin/       DashboardController, LeadController, NoteController, FollowupController,
-                 PageController, BlogPostController, BlogCategoryController, MediaController,
-                 SettingsController, UserController, RoleController, ActivityLogController
-  Filters/       AdminAuthFilter, PermissionFilter (e.g. permission:leads.export), ThrottleFilter
-  Models/        one per table, with $allowedFields, validation rules, soft deletes where marked
-  Services/      LeadService, MailService, SettingsService, SeoService, MediaService, ActivityLogger
-  Helpers/       seo_helper, settings_helper
+  Config/        Routes.php, Filters.php, Hwfr.php (app constants and form choice lists)
+  Controllers/   Pages, Blog, Enquiries (public); StyleGuide (dev only)
+    Admin/       AdminController (base), Auth (sign-in/out), Dashboard; Phase 6: leads, pages, blog, media, settings, users
+  Filters/       AdminSession (timeouts), AdminAuth (signed-in active admin), Permission ("can:x.y"),
+                 Throttle ("throttle:max,seconds"), CsrfGuard, SecurityHeaders
+  Libraries/     Settings (cached website_settings), Access (admin permissions), FormGuard (signed page token),
+                 RateLimiter (cache-based); Phase 7: Mailer
+  Services/      LeadService (validate, de-duplicate, save, reference number)
+  Models/        one per table; EnquiryModel base for the three enquiry tables
+  Helpers/       hwfr_helper (setting, e, asset, icon, component, whatsapp_link, ...)
   Views/
-    layouts/     public.php, admin.php, auth.php
-    partials/    header, footer, nav, breadcrumb, cta_band, service_card, whatsapp_float, analytics_head
-    pages/       home, about, collection, biogas, fertilizer, partnerships, contact
-    blog/        index, show
-    admin/       ...
+    layouts/main.php, partials/, components/, pages/, blog/
+    admin/       _head, layout, login, dashboard (placeholder), forbidden
   Database/Migrations, Database/Seeds
-  Commands/      CreateAdmin (spark hwfr:create-admin)
 public/
-  assets/css, assets/js, assets/images/brand, uploads/ (PHP execution blocked)
+  assets/css, assets/js, assets/vendor, assets/fonts, assets/images/{brand,photos}; Phase 6: uploads/ (no PHP execution)
 writable/        logs, cache, session (not web-accessible)
 ```
 
+Settings, SEO metadata and permissions are handled by the `Settings` and `Access` libraries and `Pages::seo()`, so no separate SettingsService or SeoService was needed.
+
 ## Routes (summary)
 
-| URL | Handler |
-|---|---|
-| `/`, `/about-us`, `/food-waste-collection`, `/food-waste-to-biogas`, `/organic-fertilizer-agriculture`, `/industrial-commercial-partnerships`, `/contact-us` | Site\PageController |
-| `/knowledge-centre`, `/knowledge-centre/category/{slug}`, `/knowledge-centre/{slug}` | Site\BlogController |
-| `POST /enquiry/collection`, `/enquiry/industrial`, `/enquiry/contact` | Enquiry controllers (JSON, throttle filter) |
-| `POST /track/click` | ClickController |
-| `/sitemap.xml`, `/robots.txt` | SitemapController |
-| `/admin/login`, `/admin/logout` | Auth\LoginController |
-| `/admin/*` | Admin controllers, group filter `adminauth`, per-route `permission:*` |
-
-Admin resources use REST-style verbs (GET list/show, POST create, PUT/PATCH update via method spoofing, DELETE soft delete).
+| URL | Handler | Filters |
+|---|---|---|
+| `/`, `/about-us`, `/food-waste-collection`, `/food-waste-to-biogas`, `/organic-fertilizer-agriculture`, `/industrial-commercial-partnerships`, `/contact-us` | `Pages` | csrf (global) |
+| `/knowledge-centre`, `/knowledge-centre/category/{slug}`, `/knowledge-centre/{slug}` | `Blog` | |
+| `POST /enquiry/(collection\|industrial\|contact)` | `Enquiries::submit` | `throttle:5,600` |
+| `GET/POST /admin/login` | `Admin\Auth` | POST `throttle:20,900` |
+| `POST /admin/logout`, `/admin` | `Admin\Auth::logout`, `Admin\Dashboard` | `adminsession`, `adminauth`, `can:dashboard.view` |
+| Phase 8: `/sitemap.xml`, `/robots.txt`; Phase 7: `POST /track/click` | | |
 
 ## Enquiry submission flow
 
-1. The browser validates the fields, then POSTs with fetch() and the CSRF header.
-2. Filters run: CSRF (global), then Throttle (e.g. 5 per minute per IP).
-3. The controller passes the input to `LeadService::create($type, $data)`.
-4. The service checks the honeypot and minimum fill time, validates server-side (Indian mobile `^[6-9]\d{9}$`), and runs the duplicate check (same hash within 24 hours returns the existing reference).
-5. It inserts the row and the reference number in a transaction.
-6. **Only if the commit succeeds:** it calls `MailService::notifyAdmin()`. On failure it sets `email_status=failed` and `email_error` and writes to the log. The lead is kept.
-7. It returns JSON `{ok:true, reference}`. The browser then pushes `generate_lead` and the form-specific event to the dataLayer once.
+1. The browser validates the fields, then POSTs (form-encoded or JSON) with the CSRF header and the `X-Form-Token` page token. Both come from `<meta>` tags in the layout.
+2. Filters run: CSRF (global), then Throttle (5 per 10 minutes per IP per form).
+3. `Enquiries::submit` checks the form token: it must be signed and between 2 seconds and 24 hours old. Bots that post instantly fail this check.
+4. `LeadService::create($type, $input, $meta)` trims the input, normalises mobiles (`+91 98300-12345` becomes `9830012345`) and validates server-side. Mobiles must match `^[6-9]\d{9}$`, and choice fields must be in the `Config\Hwfr` lists.
+5. Duplicate guard: an identical submission within 24 hours returns the existing reference and saves nothing.
+6. The service inserts the row and sets the reference `HWFR-COL|IND|CON-YYMM-00042` inside one transaction. It reports success only if the transaction commits. Otherwise the caller gets a 500 with a "please call or WhatsApp us" message.
+7. JSON reply: `{ok, reference, duplicate, message, csrf}`, or `{ok:false, fieldErrors}` with status 422. A plain form post without JS is redirected back with a flash message.
+8. Phase 7: after the commit, notify the admin by email and record `email_status`. Phase 8: the browser pushes `generate_lead` once, only when `ok && !duplicate`.
+
+## Admin authentication
+
+- `AdminSession` (on `admin/*`) signs a session out after 60 minutes idle or 12 hours total.
+- `AdminAuth` reloads the admin on every request. A deleted or disabled account, or a changed password, ends the session (a password fingerprint is stored in the session).
+- `Permission` (`can:leads.view`) checks the admin's permissions through role assignments (`Access` library). A denied request gets 403.
+- Sign-in: the email is case-insensitive, and `password_verify` always runs, even for unknown emails. After 5 wrong passwords the account is locked for 15 minutes (`admins.failed_logins`, `locked_until`), plus a per-IP throttle. The session ID is regenerated, redirects are allowed only inside `/admin`, and every sign-in, failure and sign-out is written to `activity_logs`.
 
 ## Security
 
-- CSRF on all POST; secure headers and Content-Security-Policy enabled
+- CSRF on all POST (global filter). Security headers come from the `SecurityHeaders` filter, with `.htaccess` as a fallback for error pages. Content-Security-Policy is added in Phase 9.
 - Output escaped with `esc()`; admin rich text sanitized against an allowlist
 - Query Builder and bound parameters only
 - Passwords use `password_hash` and `password_verify`. Login is throttled and the account locks after 5 failures. Session ID is regenerated on login. Cookies are HttpOnly, SameSite=Lax, and Secure in production.

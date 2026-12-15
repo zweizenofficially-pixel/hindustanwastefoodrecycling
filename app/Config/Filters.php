@@ -25,7 +25,7 @@ class Filters extends BaseFilters
      * or [filter_name => [classname1, classname2, ...]]
      */
     public array $aliases = [
-        'csrf'          => CSRF::class,
+        'csrf'          => \App\Filters\CsrfGuard::class,
         'toolbar'       => DebugToolbar::class,
         'honeypot'      => Honeypot::class,
         'invalidchars'  => InvalidChars::class,
@@ -34,6 +34,11 @@ class Filters extends BaseFilters
         'forcehttps'    => ForceHTTPS::class,
         'pagecache'     => PageCache::class,
         'performance'   => PerformanceMetrics::class,
+        'adminsession'  => \App\Filters\AdminSession::class,
+        'adminauth'     => \App\Filters\AdminAuth::class,
+        'can'           => \App\Filters\Permission::class,
+        'throttle'      => \App\Filters\Throttle::class,
+        'securityheaders' => \App\Filters\SecurityHeaders::class,
     ];
 
     /**
@@ -58,6 +63,7 @@ class Filters extends BaseFilters
             'pagecache',   // Web Page Caching
             'performance', // Performance Metrics
             'toolbar',     // Debug Toolbar
+            'securityheaders', // also on 404 pages
         ],
     ];
 
@@ -73,8 +79,8 @@ class Filters extends BaseFilters
     public array $globals = [
         'before' => [
             // 'honeypot',
-            // 'csrf',
-            // 'invalidchars',
+            'csrf',
+            'invalidchars',
         ],
         'after' => [
             // 'honeypot',
@@ -106,5 +112,7 @@ class Filters extends BaseFilters
      *
      * @var array<string, array<string, list<string>>>
      */
-    public array $filters = [];
+    public array $filters = [
+        'adminsession' => ['before' => ['admin', 'admin/*']], // timeouts; adminauth is set on the route group
+    ];
 }
