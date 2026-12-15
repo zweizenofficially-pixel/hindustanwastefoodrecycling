@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Models\PageModel;
+use CodeIgniter\Exceptions\PageNotFoundException;
+
+/** Public marketing pages. SEO data comes from website_pages; page bodies are in app/Views/pages/{slug}.php. */
+class Pages extends BaseController
+{
+    /** Slugs that have a page view; anything else is a 404. */
+    public const SLUGS = [
+        'home', 'about-us', 'food-waste-collection', 'food-waste-to-biogas',
+        'organic-fertilizer-agriculture', 'industrial-commercial-partnerships', 'contact-us',
+    ];
+
+    public function home(): string
+    {
+        return $this->show('home');
+    }
+
+    public function show(string $slug): string
+    {
+        if (! in_array($slug, self::SLUGS, true)) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+        $page = (new PageModel())->where(['slug' => $slug, 'status' => 'published'])->first();
+        if ($page === null) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
+        return view('pages/' . str_replace('-', '_', $slug), [
+            'page' => $page,
+            'seo'  => self::seo($page, $slug === 'home' ? '' : $slug),
+        ]);
+    }
+
+    public static function seo(array $page, string $path): array
+    {
+        return [
+            'title'       => $page['meta_title'] ?: $page['title'],
+            'description' => $page['meta_description'] ?? '',
+            'canonical'   => site_url($path),
+        ];
+    }
+}

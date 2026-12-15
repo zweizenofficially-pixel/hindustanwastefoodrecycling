@@ -40,7 +40,7 @@ class SettingsSeeder extends Seeder
             ['analytics', 'ga4_id', '', 0],
             ['analytics', 'gtm_id', '', 0],
             ['site', 'maintenance_mode', '0', 0],
-            ['site', 'default_og_image', 'assets/images/brand/logo-horizontal-source.jpg', 0],
+            ['site', 'default_og_image', 'assets/images/brand/logo-full.png', 0],
         ];
 
         $now = date('Y-m-d H:i:s');

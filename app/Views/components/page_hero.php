@@ -11,7 +11,7 @@
  */
 ?>
 <section class="hero hero-inner">
-  <?php if (! empty($image)): ?>
+  <?php if (! empty($image) && is_file(FCPATH . ltrim($image, '/'))): ?>
     <div class="hero-media"><img src="<?= asset($image) ?>" alt="<?= e($imageAlt ?? '') ?>" fetchpriority="high"></div>
   <?php endif ?>
   <div class="container">

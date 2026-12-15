@@ -7,7 +7,7 @@ Each phase begins with a short plan (objective, files, dependencies) and ends wi
 | **1. Audit** ✓ | Inspect the environment and live site, set up locally | CI 4.7.7 project, `hwfr_db`, `.env`, the four audit docs | — | You approve the audit |
 | **2. Architecture and database** ✓ | Finalise structure and schema | Migrations for all tables, models, roles/permissions/settings seeders, `Config/Hwfr.php`, git init | Phase 1 approval | `php spark migrate` and `db:seed` run cleanly; rollback tested |
 | **3. Design system** ✓ | Brand look and reusable UI | Bootstrap 5, `app.css` tokens (colours, type, spacing), logo and favicon set (PNG, WebP, ICO, apple-touch), header, footer, breadcrumb, CTA, service card and WhatsApp partials | Phase 2; logo files | Style-guide page renders at mobile, tablet and desktop sizes |
-| **4. Frontend pages** | The 8 public pages | Home, About, Food Waste Collection, Food Waste to Biogas, Organic Fertilizer and Agriculture, Industrial Partnerships, Contact, Knowledge Centre (list and article) | Phase 3; **requirements document** | Every URL returns 200, has unique meta, one H1 and alt text, and passes the link check |
+| **4. Frontend pages** ✓ | The 8 public pages | Home, About, Food Waste Collection, Food Waste to Biogas, Organic Fertilizer and Agriculture, Industrial Partnerships, Contact, Knowledge Centre (list and article) | Phase 3; **requirements document** | Every URL returns 200, has unique meta, one H1 and alt text, and passes the link check |
 | **5. CI4 backend** | Controllers, services, filters | Public, enquiry and blog controllers; `LeadService`, `SettingsService`, `SeoService`; auth, permission and throttle filters | Phase 2 | Feature tests pass |
 | **6. Admin dashboard** | CRM, CMS, blog, settings, users | Login/logout, dashboard KPIs, lead list/filter/detail/status/assign/notes/follow-ups/CSV export, page CMS, blog CRUD, media library, settings, users and roles, activity log | Phase 5 | Every permission is checked by role; CRUD is tested |
 | **7. Forms, email, WhatsApp** | Lead capture end to end | 3 AJAX forms with server and client validation, honeypot, throttle, duplicate guard, reference number, SMTP notification with failure logging, WhatsApp button with click tracking | Phases 5 and 6; SMTP credentials and WhatsApp number | A test lead saves, emails, and shows in the CRM. A failed email is logged without losing the lead. |
@@ -17,7 +17,7 @@ Each phase begins with a short plan (objective, files, dependencies) and ends wi
 
 ## Blockers you can clear now
 
-1. Share the **requirements document** (needed for Phase 4 content).
+1. Share the **requirements document**, or confirm the draft page copy (written without it; see "Content to confirm" below).
 2. Send the **full address**. Phone, WhatsApp, email and service area (Kolkata) are received.
 3. Send a **transparent PNG or SVG logo**, if available.
 4. Choose the **admin login email** for the first Super Admin account.
@@ -27,3 +27,16 @@ Each phase begins with a short plan (objective, files, dependencies) and ends wi
 - No invented contacts, statistics, certifications, testimonials or location pages.
 - No destructive change without a backup and your approval.
 - A feature is reported done only after it is implemented and tested.
+
+## Content to confirm (Phase 4 draft copy)
+
+The page copy was written from the brief alone, because no requirements document has arrived. Please confirm or correct:
+
+1. **Accepted waste**: the page lists cooked food and plate waste, raw kitchen and vegetable preparation waste, and fruit and vegetable waste, with non-food and hazardous items excluded. Is that right, and are meat, bones or used oil accepted?
+2. **Establishments served**: restaurants, hotels, hospitals, caterers, institutions, food businesses. Anything to add or remove?
+3. **Collection terms**: the copy promises scheduled collection with frequency agreed per site, and makes no promise of free collection or fixed pricing.
+4. **Biogas**: the copy describes anaerobic digestion in general terms and claims no plant capacity, output figures or location.
+5. **Digestate and fertilizer**: described as "processed for potential agricultural applications", with a note that any sale as fertilizer depends on applicable approvals. Is a product sold today, and under what registration?
+6. **Partnerships**: the copy covers bulk generators (food manufacturers, hotel groups, institutions) and multi-site collection. Is anything more on offer, such as supplying biogas or digestate?
+7. **About Us**: contains no founding year, team, history or certifications. Send any you want shown.
+8. **Photos**: illustrative Unsplash stock photos (see `PHOTO_CREDITS.md`) are used, none shown as the company's own facilities. Replace them with real photos when available.
