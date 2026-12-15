@@ -5,6 +5,8 @@ namespace App\Controllers\Admin;
 use App\Controllers\BaseController;
 use App\Libraries\Access;
 use App\Models\ActivityLogModel;
+use App\Models\AdminModel;
+use CodeIgniter\Exceptions\PageNotFoundException;
 
 /** Base for admin controllers behind the adminauth filter. Permissions are checked per route with "can:". */
 abstract class AdminController extends BaseController
@@ -28,6 +30,23 @@ abstract class AdminController extends BaseController
         ]);
     }
 
+    /** Back to the form with the validation errors and the old input. */
+    protected function invalid(array $errors)
+    {
+        return redirect()->back()->withInput()->with('errors', $errors);
+    }
+
+    protected function notFound(): PageNotFoundException
+    {
+        return PageNotFoundException::forPageNotFound();
+    }
+
+    /** Active admins for "assign to" lists: id => name. */
+    protected function teamMembers(): array
+    {
+        return array_column((new AdminModel())->select('id, name')->where('status', 'active')->orderBy('name')->findAll(), 'name', 'id');
+    }
+
     public static function log(string $action, string $description = '', ?string $subjectType = null, ?int $subjectId = null, ?int $adminId = null): void
     {
         (new ActivityLogModel())->insert([
@@ -35,7 +54,7 @@ abstract class AdminController extends BaseController
             'action'       => $action,
             'subject_type' => $subjectType,
             'subject_id'   => $subjectId,
-            'description'  => mb_substr($description, 0, 500),
+            'description'  => mb_substr($description, 0, 255),
             'ip_address'   => service('request')->getIPAddress(),
             'created_at'   => date('Y-m-d H:i:s'),
         ]);

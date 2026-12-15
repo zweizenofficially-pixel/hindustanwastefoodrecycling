@@ -28,7 +28,7 @@ if ($category) {
       <div class="row g-4">
         <?php foreach ($posts as $post): ?><div class="col-md-6 col-lg-4"><?= component('post_card', ['post' => $post]) ?></div><?php endforeach ?>
       </div>
-      <div class="mt-5 d-flex justify-content-center"><?= $pager->links('default', 'default_full') ?></div>
+      <div class="mt-5 d-flex justify-content-center"><?= $pager->links('default', 'bootstrap') ?></div>
     <?php else: ?>
       <div class="empty-state">
         <h2 class="h4">Articles are on their way</h2>

@@ -83,7 +83,7 @@ class Blog extends BaseController
         return (new BlogPostModel())
             ->select('blog_posts.*, blog_categories.name AS category_name, blog_categories.slug AS category_slug, media_library.path AS featured_path, media_library.alt_text AS featured_alt')
             ->join('blog_categories', 'blog_categories.id = blog_posts.category_id', 'left')
-            ->join('media_library', 'media_library.id = blog_posts.featured_image_id', 'left')
+            ->join('media_library', 'media_library.id = blog_posts.featured_image_id AND media_library.deleted_at IS NULL', 'left')
             ->where('blog_posts.status', 'published')
             ->where('blog_posts.published_at <=', date('Y-m-d H:i:s'))
             ->orderBy('blog_posts.published_at', 'DESC');

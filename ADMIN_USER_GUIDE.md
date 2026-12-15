@@ -1,0 +1,91 @@
+# Admin User Guide
+
+How to use the website's admin area. It covers what is built so far (up to Phase 6). Email notifications (Phase 7) and analytics (Phase 8) will be added to this guide when they are built.
+
+## Signing in
+
+- Address: `https://hindustanwastefoodrecycling.com/admin` (locally: `http://localhost/hindustanwastefoodrecycling/public/admin`).
+- Sign in with your email and password. After 5 wrong passwords the account is locked for 15 minutes.
+- You are signed out after 60 minutes without activity, and after 12 hours in any case.
+- Use **Sign out** (top right) on shared computers.
+- The first Super Admin account is created at setup with `php spark db:seed AdminSeeder` once `admin.email` and `admin.password` are set in `.env`. After that, add people under **Users**.
+
+## Who can do what (roles)
+
+| Role | Can |
+|---|---|
+| Super Admin | Everything. This role cannot be changed. |
+| Manager | Enquiries (including delete and CSV export), pages, media, blog, activity log |
+| Sales | View the dashboard and enquiries, change status and assignment, add notes and follow-ups |
+| Editor | Pages, media library and blog (including publishing) |
+
+A Super Admin can change what Manager, Sales and Editor can do under **Roles**. A person with several roles gets all of their permissions. The menu shows only the sections you can use.
+
+## Dashboard
+
+- Counts of all enquiries, and of New, Contacted, Qualified and Converted ones, plus the last 30 days.
+- The 10 most recent enquiries.
+- Follow-ups due in the next 7 days and overdue ones (shown in red).
+
+## Enquiries (lead CRM)
+
+There are three tabs, one per website form: **Food waste collection**, **Industrial partnership** and **General contact**.
+
+- **Filter** by status, assigned person (anyone, me, unassigned or a team member), date range, or search by name, mobile, email or reference number.
+- **Open** an enquiry to see every field, then:
+  - change its **status**: New → Contacted → Qualified → Converted, or Lost / Spam;
+  - **assign** it to a team member;
+  - add **internal notes** (only staff see these);
+  - add a **follow-up** with a date and time, and mark it Done or Cancelled later.
+- **Export CSV** downloads the current tab with its filters applied, ready for Excel. Every export is logged.
+- **Delete** (Super Admin and Manager) hides the enquiry. It stays in the database and can be restored by a developer if needed.
+
+Each enquiry has a reference such as `HWFR-COL-2612-00042`. The customer sees this number after submitting, so use it when they call.
+
+## Pages
+
+Edit each of the 8 public pages:
+
+- **Main heading (H1)** and **intro paragraph** shown at the top of the page. Leave them empty to keep the built-in text.
+- **SEO title** (about 50–60 characters) and **meta description** (about 140–160 characters) for Google.
+- **Share image** used when the page is shared on social media (upload it in the media library first).
+- **Status**: Draft hides the page (visitors get "page not found"). The home page is always published.
+
+The page sections themselves (services, process steps, and so on) are part of the page templates. Ask your developer to change them.
+
+## Media library
+
+- Upload JPG, PNG or WebP images up to 5 MB each. Several can be uploaded at once.
+- Always fill in the **alt text**: a short description of the picture, for visually impaired visitors and for Google.
+- Large images are resized automatically, and a WebP copy is made for faster loading.
+- Deleting an image removes it from any page or post that used it.
+
+## Blog (Knowledge Centre)
+
+- **Blog posts → New post**: title, URL slug (filled in from the title), excerpt, content, category, featured image, SEO title and description.
+- Content is HTML. Allowed tags are listed under the box; anything else (scripts, styles, embedded frames) is removed when you save. Use `<h2>` for section headings, not `<h1>`.
+- **Status**: Draft (not public), Published, or Unpublished (taken down). A future publish date schedules the post.
+- Only people with the publish permission can publish or unpublish. Others save drafts for them to review.
+- **Blog categories**: add, rename or delete. Posts in a deleted category become uncategorised.
+
+## Settings
+
+Values used across the website: company name, phone, WhatsApp number and prefilled message, public email, the address(es) that receive new enquiries, full address, service areas, social media links, SMTP email settings and Google Analytics / Tag Manager IDs.
+
+- Leave a field empty rather than entering details that are not confirmed. Empty fields are simply not shown on the website.
+- WhatsApp number: digits only with country code, for example `918100071725`.
+- The SMTP password is stored encrypted and is never shown again. Leave it empty to keep the saved one.
+
+## Users
+
+- **Add user**: name, email, a password of at least 10 characters, one or more roles, and status.
+- Set a user to **Disabled** to block sign-in without deleting them. Their sessions end at once.
+- You cannot disable or delete your own account, and the last active Super Admin cannot be removed.
+
+## Activity log
+
+Every sign-in, failed sign-in, enquiry change, export, page, post, media, settings and user change, with the person, time and IP address. Filter by action or by person.
+
+## My profile
+
+Change your name or password. Your current password is required. Changing the password signs you out on other devices.

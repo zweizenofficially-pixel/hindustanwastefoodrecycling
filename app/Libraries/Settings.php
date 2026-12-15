@@ -45,6 +45,22 @@ class Settings
         return ($value === null || $value === '') ? $default : $value;
     }
 
+    /** Decrypted value of a secret setting (stored encrypted by Admin\Settings), or ''. */
+    public function secret(string $key): string
+    {
+        $stored = (string) $this->get($key, '');
+        if ($stored === '') {
+            return '';
+        }
+        try {
+            return service('encrypter')->decrypt(base64_decode($stored, true) ?: '');
+        } catch (Throwable $e) {
+            log_message('error', 'Settings: could not decrypt ' . $key);
+
+            return '';
+        }
+    }
+
     public function flush(): void
     {
         $this->values = null;

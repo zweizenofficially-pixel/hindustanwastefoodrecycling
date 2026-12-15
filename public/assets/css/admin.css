@@ -1,0 +1,29 @@
+/* Admin area: layout only; colours and type come from app.css. */
+body.admin { background: var(--hw-natural); min-height: 100vh; }
+.admin-top { position: sticky; top: 0; z-index: 1030; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .5rem 1rem; background: #fff; border-bottom: 1px solid rgba(0, 0, 0, .08); }
+.admin-wrap { display: flex; }
+.admin-nav { background: #fff; }
+@media (min-width: 992px) { .admin-nav { width: 220px; flex-shrink: 0; min-height: calc(100vh - 57px); border-right: 1px solid rgba(0, 0, 0, .08); } }
+.admin-nav .nav-link { color: var(--hw-charcoal); border-radius: .5rem; padding: .5rem .75rem; }
+.admin-nav .nav-link:hover { background: var(--hw-natural); }
+.admin-nav .nav-link.active { background: var(--hw-forest); color: #fff; }
+.admin-main { flex: 1; min-width: 0; padding: 1.5rem; }
+.admin-main h1 { font-size: 1.5rem; }
+.kpi { background: #fff; border-radius: .75rem; padding: 1rem 1.25rem; border: 1px solid rgba(0, 0, 0, .06); height: 100%; }
+.kpi .kpi-value { font-family: var(--hw-font-head); font-size: 1.75rem; font-weight: 700; color: var(--hw-forest); }
+.kpi .kpi-label { font-size: .875rem; color: #5b6763; }
+.panel { background: #fff; border-radius: .75rem; border: 1px solid rgba(0, 0, 0, .06); padding: 1.25rem; }
+.table-admin { background: #fff; margin: 0; }
+.table-admin th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #5b6763; white-space: nowrap; }
+.badge-status { font-weight: 600; }
+.status-new { background: #e7f0ff; color: #1d4ed8; }
+.status-contacted { background: #fff4dc; color: #92400e; }
+.status-qualified { background: #efe7ff; color: #6d28d9; }
+.status-converted { background: #e3f6e8; color: #166534; }
+.status-lost, .status-spam { background: #f1f1f1; color: #555; }
+.status-published { background: #e3f6e8; color: #166534; }
+.status-draft, .status-unpublished { background: #f1f1f1; color: #555; }
+.media-thumb { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; border-radius: .5rem; background: var(--hw-natural); }
+.overdue { color: #b91c1c; font-weight: 600; }
+.dl-admin dt { font-weight: 600; color: #5b6763; font-size: .875rem; }
+.dl-admin dd { margin-bottom: .75rem; white-space: pre-line; }

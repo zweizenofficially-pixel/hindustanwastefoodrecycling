@@ -4,7 +4,7 @@
 
 <?= component('page_hero', [
     'eyebrow' => 'Contact', 'title' => $page['h1'] ?: 'Contact Us',
-    'description' => 'Questions about food waste collection, partnerships or organic inputs? Reach us on any of the channels below.',
+    'description' => ($page['content'] ?? '') ?: 'Questions about food waste collection, partnerships or organic inputs? Reach us on any of the channels below.',
     'crumbs' => [['Contact Us', 'contact-us']],
 ]) ?>
 

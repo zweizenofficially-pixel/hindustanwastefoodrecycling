@@ -41,6 +41,7 @@ class Pages extends BaseController
             'title'       => $page['meta_title'] ?: $page['title'],
             'description' => $page['meta_description'] ?? '',
             'canonical'   => site_url($path),
+            'image'       => empty($page['og_image_id']) ? null : ((new \App\Models\MediaModel())->find($page['og_image_id'])['path'] ?? null),
         ];
     }
 }

@@ -111,3 +111,7 @@ vendor/
 
 # Visual Studio Code
 .vscode/
+
+# Admin media uploads (backed up with the server, not git)
+/public/uploads/*
+!/public/uploads/.htaccess

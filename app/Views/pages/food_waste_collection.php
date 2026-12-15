@@ -4,7 +4,7 @@
 
 <?= component('page_hero', [
     'eyebrow' => 'Food waste collection', 'title' => $page['h1'] ?: 'Commercial Food Waste Collection in Kolkata',
-    'description' => 'Scheduled food waste collection for restaurants, hotels, hospitals, caterers and institutions in ' . $areas . ', with the waste sent for biogas and organic processing.',
+    'description' => ($page['content'] ?? '') ?: 'Scheduled food waste collection for restaurants, hotels, hospitals, caterers and institutions in ' . $areas . ', with the waste sent for biogas and organic processing.',
     'crumbs' => [['Food Waste Collection', 'food-waste-collection']], 'image' => 'assets/images/photos/collection-hero.jpg',
     'actions' => '<a class="btn btn-primary" href="#request">Request Collection ' . icon('arrow') . '</a>',
 ]) ?>

@@ -8,7 +8,7 @@
       <div class="col-lg-7">
         <span class="eyebrow on-dark">Food waste collection &amp; recycling · <?= e($areas) ?></span>
         <h1 class="mb-4"><?= e($page['h1'] ?: 'Food Waste Recycling & Collection in Kolkata') ?></h1>
-        <p class="lead mb-0">We collect food waste from businesses and institutions, process it scientifically, and turn it into renewable biogas, with the remaining digestate processed for potential use in agriculture.</p>
+        <p class="lead mb-0"><?= e(($page['content'] ?? '') ?: 'We collect food waste from businesses and institutions, process it scientifically, and turn it into renewable biogas, with the remaining digestate processed for potential use in agriculture.') ?></p>
         <div class="d-flex flex-wrap gap-3 mt-4 pt-1">
           <a class="btn btn-primary" href="<?= site_url('food-waste-collection#request') ?>">Request Collection <?= icon('arrow') ?></a>
           <?php if ($wa): ?><a class="btn btn-light-outline" href="<?= e($wa) ?>" target="_blank" rel="noopener" data-track="whatsapp" data-track-location="home-hero"><?= icon('whatsapp') ?> WhatsApp Us</a><?php endif ?>

@@ -3,7 +3,7 @@
 
 <?= component('page_hero', [
     'eyebrow' => 'Food waste to biogas', 'title' => $page['h1'] ?: 'Food Waste to Biogas',
-    'description' => 'Anaerobic digestion is a natural biological process, carried out under controlled conditions, that turns organic food waste into renewable biogas.',
+    'description' => ($page['content'] ?? '') ?: 'Anaerobic digestion is a natural biological process, carried out under controlled conditions, that turns organic food waste into renewable biogas.',
     'crumbs' => [['Food Waste to Biogas', 'food-waste-to-biogas']], 'image' => 'assets/images/photos/biogas-hero.jpg',
 ]) ?>
 

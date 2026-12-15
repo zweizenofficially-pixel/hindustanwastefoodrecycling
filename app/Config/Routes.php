@@ -18,7 +18,54 @@ $routes->post('enquiry/(collection|industrial|contact)', 'Enquiries::submit/$1',
 // Admin. adminsession runs on admin/* from Config\Filters; adminauth guards everything but sign-in.
 $routes->get('admin/login', 'Admin\Auth::login');
 $routes->post('admin/login', 'Admin\Auth::attempt', ['filter' => 'throttle:20,900']);
-$routes->group('admin', ['filter' => 'adminauth'], static function ($routes) {
-    $routes->post('logout', 'Admin\Auth::logout');
-    $routes->get('/', 'Admin\Dashboard::index', ['filter' => 'can:dashboard.view']);
+$routes->group('admin', ['filter' => 'adminauth', 'namespace' => 'App\Controllers\Admin'], static function ($routes) {
+    $routes->post('logout', 'Auth::logout');
+    $routes->get('/', 'Dashboard::index', ['filter' => 'can:dashboard.view']);
+
+    $lead = '(collection|industrial|contact)/(:num)';
+    $routes->get('leads', 'Leads::index', ['filter' => 'can:leads.view']);
+    $routes->get('leads/export', 'Leads::export', ['filter' => 'can:leads.export']);
+    $routes->get('leads/' . $lead, 'Leads::show/$1/$2', ['filter' => 'can:leads.view']);
+    $routes->post('leads/' . $lead . '/update', 'Leads::update/$1/$2', ['filter' => 'can:leads.update']);
+    $routes->post('leads/' . $lead . '/notes', 'Leads::note/$1/$2', ['filter' => 'can:leads.update']);
+    $routes->post('leads/' . $lead . '/followups', 'Leads::followup/$1/$2', ['filter' => 'can:leads.update']);
+    $routes->post('leads/' . $lead . '/delete', 'Leads::delete/$1/$2', ['filter' => 'can:leads.delete']);
+    $routes->post('followups/(:num)', 'Leads::followupStatus/$1', ['filter' => 'can:leads.update']);
+
+    $routes->get('pages', 'Pages::index', ['filter' => 'can:cms.edit']);
+    $routes->get('pages/(:num)/edit', 'Pages::edit/$1', ['filter' => 'can:cms.edit']);
+    $routes->post('pages/(:num)', 'Pages::update/$1', ['filter' => 'can:cms.edit']);
+
+    $routes->get('media', 'Media::index', ['filter' => 'can:media.manage']);
+    $routes->post('media', 'Media::upload', ['filter' => 'can:media.manage']);
+    $routes->post('media/(:num)', 'Media::update/$1', ['filter' => 'can:media.manage']);
+    $routes->post('media/(:num)/delete', 'Media::delete/$1', ['filter' => 'can:media.manage']);
+
+    $routes->get('posts', 'Posts::index', ['filter' => 'can:blog.edit']);
+    $routes->get('posts/new', 'Posts::create', ['filter' => 'can:blog.edit']);
+    $routes->post('posts', 'Posts::store', ['filter' => 'can:blog.edit']);
+    $routes->get('posts/(:num)/edit', 'Posts::edit/$1', ['filter' => 'can:blog.edit']);
+    $routes->post('posts/(:num)', 'Posts::update/$1', ['filter' => 'can:blog.edit']);
+    $routes->post('posts/(:num)/delete', 'Posts::delete/$1', ['filter' => 'can:blog.edit']);
+
+    $routes->get('categories', 'Categories::index', ['filter' => 'can:blog.edit']);
+    $routes->post('categories', 'Categories::store', ['filter' => 'can:blog.edit']);
+    $routes->post('categories/(:num)', 'Categories::update/$1', ['filter' => 'can:blog.edit']);
+    $routes->post('categories/(:num)/delete', 'Categories::delete/$1', ['filter' => 'can:blog.edit']);
+
+    $routes->get('settings', 'Settings::index', ['filter' => 'can:settings.manage']);
+    $routes->post('settings', 'Settings::update', ['filter' => 'can:settings.manage']);
+
+    $routes->get('users', 'Users::index', ['filter' => 'can:users.manage']);
+    $routes->get('users/new', 'Users::create', ['filter' => 'can:users.manage']);
+    $routes->post('users', 'Users::store', ['filter' => 'can:users.manage']);
+    $routes->get('users/(:num)/edit', 'Users::edit/$1', ['filter' => 'can:users.manage']);
+    $routes->post('users/(:num)', 'Users::update/$1', ['filter' => 'can:users.manage']);
+    $routes->post('users/(:num)/delete', 'Users::delete/$1', ['filter' => 'can:users.manage']);
+    $routes->get('roles', 'Roles::index', ['filter' => 'can:users.manage']);
+    $routes->post('roles/(:num)', 'Roles::update/$1', ['filter' => 'can:users.manage']);
+
+    $routes->get('activity', 'Activity::index', ['filter' => 'can:activity.view']);
+    $routes->get('profile', 'Profile::index');
+    $routes->post('profile', 'Profile::update');
 });

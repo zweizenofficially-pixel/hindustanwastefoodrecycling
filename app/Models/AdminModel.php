@@ -13,6 +13,7 @@ class AdminModel extends Model
     protected $allowedFields  = ['name', 'email', 'password_hash', 'status', 'last_login_at', 'last_login_ip', 'failed_logins', 'locked_until', 'password_changed_at'];
 
     protected $validationRules = [
+        'id'     => 'permit_empty|is_natural_no_zero',
         'name'   => 'required|max_length[120]',
         'email'  => 'required|valid_email|max_length[190]|is_unique[admins.email,id,{id}]',
         'status' => 'permit_empty|in_list[active,disabled]',

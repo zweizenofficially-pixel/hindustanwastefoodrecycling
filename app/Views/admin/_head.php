@@ -5,3 +5,4 @@
 <link rel="icon" href="<?= asset('favicon.ico') ?>">
 <link rel="stylesheet" href="<?= asset('assets/vendor/bootstrap/bootstrap.min.css') ?>">
 <link rel="stylesheet" href="<?= asset('assets/css/app.css') ?>">
+<link rel="stylesheet" href="<?= asset('assets/css/admin.css') ?>">

@@ -4,7 +4,7 @@
 
 <?= component('page_hero', [
     'eyebrow' => 'About us', 'title' => $page['h1'] ?: 'About Hindustan Waste Food Recycling',
-    'description' => 'An environmental services business focused on one problem: making sure food waste from businesses and institutions becomes a resource instead of landfill.',
+    'description' => ($page['content'] ?? '') ?: 'An environmental services business focused on one problem: making sure food waste from businesses and institutions becomes a resource instead of landfill.',
     'crumbs' => [['About Us', 'about-us']], 'image' => 'assets/images/photos/about-hero.jpg', 'imageAlt' => '',
 ]) ?>
 

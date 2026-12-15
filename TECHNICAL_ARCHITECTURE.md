@@ -16,26 +16,30 @@ As you asked, the backend follows the existing `zweizenofficially-pixel/kivotec-
 | Models `ContactEnquiryModel`, `PageModel`, `PostModel`, `MediaModel`, `SettingModel`, `AdminUserModel` | Adapted to this schema |
 | Not reused | Razorpay/payments, careers, portfolio, markets, SEO-audit and WAF/GeoIp extras that this site does not need |
 
-## Folder layout (as built; Phase 6+ items marked)
+## Folder layout (as built; Phase 7+ items marked)
 
 ```
 app/
   Config/        Routes.php, Filters.php, Hwfr.php (app constants and form choice lists)
   Controllers/   Pages, Blog, Enquiries (public); StyleGuide (dev only)
-    Admin/       AdminController (base), Auth (sign-in/out), Dashboard; Phase 6: leads, pages, blog, media, settings, users
+    Admin/       AdminController (base), Auth, Dashboard, Leads, Pages, Media, Posts, Categories,
+                 Settings, Users, Roles, Activity, Profile
   Filters/       AdminSession (timeouts), AdminAuth (signed-in active admin), Permission ("can:x.y"),
                  Throttle ("throttle:max,seconds"), CsrfGuard, SecurityHeaders
   Libraries/     Settings (cached website_settings), Access (admin permissions), FormGuard (signed page token),
-                 RateLimiter (cache-based); Phase 7: Mailer
-  Services/      LeadService (validate, de-duplicate, save, reference number)
+                 RateLimiter (cache-based), HtmlSanitizer (blog HTML allowlist), LeadTypes (CRM field maps);
+                 Phase 7: Mailer
+  Services/      LeadService (validate, de-duplicate, save, reference number),
+                 MediaService (validate, re-encode, WebP copy, delete)
   Models/        one per table; EnquiryModel base for the three enquiry tables
   Helpers/       hwfr_helper (setting, e, asset, icon, component, whatsapp_link, ...)
   Views/
     layouts/main.php, partials/, components/, pages/, blog/
-    admin/       _head, layout, login, dashboard (placeholder), forbidden
+    admin/       layout, login, dashboard, forbidden; one folder per section (leads, pages, media, posts, ...)
+    pager/       bootstrap (Bootstrap 5 pagination, shared by admin lists and the blog)
   Database/Migrations, Database/Seeds
 public/
-  assets/css, assets/js, assets/vendor, assets/fonts, assets/images/{brand,photos}; Phase 6: uploads/ (no PHP execution)
+  assets/css, assets/js, assets/vendor, assets/fonts, assets/images/{brand,photos}, uploads/YYYY/MM (admin uploads; PHP execution blocked)
 writable/        logs, cache, session (not web-accessible)
 ```
 
@@ -50,6 +54,14 @@ Settings, SEO metadata and permissions are handled by the `Settings` and `Access
 | `POST /enquiry/(collection\|industrial\|contact)` | `Enquiries::submit` | `throttle:5,600` |
 | `GET/POST /admin/login` | `Admin\Auth` | POST `throttle:20,900` |
 | `POST /admin/logout`, `/admin` | `Admin\Auth::logout`, `Admin\Dashboard` | `adminsession`, `adminauth`, `can:dashboard.view` |
+| `/admin/leads...`, `/admin/followups/{id}` | `Admin\Leads` | `can:leads.view`, `leads.update`, `leads.delete`, `leads.export` |
+| `/admin/pages...` | `Admin\Pages` | `can:cms.edit` |
+| `/admin/media...` | `Admin\Media` | `can:media.manage` |
+| `/admin/posts...`, `/admin/categories...` | `Admin\Posts`, `Admin\Categories` | `can:blog.edit` (publishing also needs `blog.publish`, checked in the controller) |
+| `/admin/settings` | `Admin\Settings` | `can:settings.manage` |
+| `/admin/users...`, `/admin/roles...` | `Admin\Users`, `Admin\Roles` | `can:users.manage` |
+| `/admin/activity` | `Admin\Activity` | `can:activity.view` |
+| `/admin/profile` | `Admin\Profile` | any signed-in admin |
 | Phase 8: `/sitemap.xml`, `/robots.txt`; Phase 7: `POST /track/click` | | |
 
 ## Enquiry submission flow
@@ -69,6 +81,16 @@ Settings, SEO metadata and permissions are handled by the `Settings` and `Access
 - `AdminAuth` reloads the admin on every request. A deleted or disabled account, or a changed password, ends the session (a password fingerprint is stored in the session).
 - `Permission` (`can:leads.view`) checks the admin's permissions through role assignments (`Access` library). A denied request gets 403.
 - Sign-in: the email is case-insensitive, and `password_verify` always runs, even for unknown emails. After 5 wrong passwords the account is locked for 15 minutes (`admins.failed_logins`, `locked_until`), plus a per-IP throttle. The session ID is regenerated, redirects are allowed only inside `/admin`, and every sign-in, failure and sign-out is written to `activity_logs`.
+
+## Admin CMS rules
+
+- Every admin action that changes data is written to `activity_logs` (who, what, IP, time).
+- Leads are soft-deleted; CSV export starts with a UTF-8 BOM for Excel and prefixes cells beginning with `= + - @` with a quote so a lead cannot inject spreadsheet formulas.
+- Page CMS edits the H1, intro paragraph (plain text), SEO title, meta description, share image and status. The home page cannot be unpublished. Section copy stays in the page templates.
+- Blog HTML passes through `HtmlSanitizer::clean()` on save (allowlist of tags and attributes, unsafe URLs removed, external links get `rel="noopener nofollow"`).
+- Uploaded images are re-encoded with GD (which strips anything hidden in the file), resized to 2400 px wide at most, saved under a random name, and given a WebP copy.
+- The SMTP password is encrypted with the CI Encrypter (key in `.env`) and never sent back to the browser; leaving the field empty keeps it.
+- Users: passwords need at least 10 characters. Nobody can disable, delete or demote themselves, and the last active Super Admin is protected. Changing your own password keeps your session and signs out your other sessions.
 
 ## Security
 
