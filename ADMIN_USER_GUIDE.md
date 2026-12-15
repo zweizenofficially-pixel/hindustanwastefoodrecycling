@@ -1,6 +1,6 @@
 # Admin User Guide
 
-How to use the website's admin area. It covers what is built so far (up to Phase 7). Analytics (Phase 8) will be added when it is built.
+How to use the website's admin area. It covers everything built so far (up to Phase 8).
 
 ## Signing in
 
@@ -78,6 +78,19 @@ Values used across the website: company name, phone, WhatsApp number and prefill
 - Leave a field empty rather than entering details that are not confirmed. Empty fields are simply not shown on the website.
 - WhatsApp number: digits only with country code, for example `918100071725`.
 - The SMTP password is stored encrypted and is never shown again. Leave it empty to keep the saved one.
+
+## Google Analytics and Tag Manager
+
+Under **Settings → Analytics** enter either a **Google Tag Manager ID** (`GTM-XXXXXXX`) or a **Google Analytics 4 ID** (`G-XXXXXXXXXX`). Nothing is loaded until you do.
+
+- With **Tag Manager**, set up GA4 inside Tag Manager and create triggers for the website events: `generate_lead`, `form_submit`, `collection_enquiry`, `industrial_enquiry`, `contact_enquiry`, `whatsapp_click`, `phone_click`, `email_click`. Mark `generate_lead` as a key event (conversion) in GA4.
+- With **GA4 only**, the same events are sent to GA4 automatically. Mark `generate_lead` as a key event in GA4.
+- Lead events are sent only after an enquiry is saved, and once per enquiry.
+
+## Search engines
+
+- The sitemap is at `/sitemap.xml` and updates itself when pages or posts are published. Submit it once in Google Search Console after launch.
+- `/robots.txt` points search engines to the sitemap and keeps them out of the admin area.
 
 ## Users
 

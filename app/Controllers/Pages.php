@@ -14,6 +14,16 @@ class Pages extends BaseController
         'organic-fertilizer-agriculture', 'industrial-commercial-partnerships', 'contact-us',
     ];
 
+    /**
+     * Pages that describe a confirmed service get Service structured data. The organic fertilizer page
+     * is left out until it is confirmed whether digestate/fertilizer is offered (see DEVELOPMENT_ROADMAP.md).
+     */
+    private const SERVICES = [
+        'food-waste-collection'              => 'Commercial food waste collection',
+        'food-waste-to-biogas'               => 'Food waste to biogas processing',
+        'industrial-commercial-partnerships' => 'Industrial and commercial food waste partnerships',
+    ];
+
     public function home(): string
     {
         return $this->show('home');
@@ -29,10 +39,19 @@ class Pages extends BaseController
             throw PageNotFoundException::forPageNotFound();
         }
 
-        return view('pages/' . str_replace('-', '_', $slug), [
-            'page' => $page,
-            'seo'  => self::seo($page, $slug === 'home' ? '' : $slug),
-        ]);
+        $seo = self::seo($page, $slug === 'home' ? '' : $slug);
+        if (isset(self::SERVICES[$slug])) {
+            $seo['schema'][] = array_filter([
+                '@type'       => 'Service',
+                'name'        => self::SERVICES[$slug],
+                'description' => $seo['description'] ?: null,
+                'url'         => $seo['canonical'],
+                'provider'    => ['@id' => site_url() . '#organization'],
+                'areaServed'  => setting('service_areas') ?: null,
+            ]);
+        }
+
+        return view('pages/' . str_replace('-', '_', $slug), ['page' => $page, 'seo' => $seo]);
     }
 
     public static function seo(array $page, string $path): array

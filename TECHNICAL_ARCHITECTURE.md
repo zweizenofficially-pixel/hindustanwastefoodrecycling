@@ -63,7 +63,7 @@ Settings, SEO metadata and permissions are handled by the `Settings` and `Access
 | `/admin/activity` | `Admin\Activity` | `can:activity.view` |
 | `/admin/profile` | `Admin\Profile` | any signed-in admin |
 | `POST /track/click` | `Track::click` (WhatsApp/phone/email click counts: type and path only) | `throttle:30,600`; exempt from CSRF so a click does not rotate the page token |
-| Phase 8: `/sitemap.xml`, `/robots.txt` | | |
+| `/sitemap.xml`, `/robots.txt` | `Seo` (generated from published pages, live posts and categories with live posts; robots blocks everything outside production) | |
 
 ## Enquiry submission flow
 
@@ -95,6 +95,14 @@ Spam protection: CSRF, the signed form token (minimum 2 seconds), a hidden honey
 - Uploaded images are re-encoded with GD (which strips anything hidden in the file), resized to 2400 px wide at most, saved under a random name, and given a WebP copy.
 - The SMTP password is encrypted with the CI Encrypter (key in `.env`) and never sent back to the browser; leaving the field empty keeps it.
 - Users: passwords need at least 10 characters. Nobody can disable, delete or demote themselves, and the last active Super Admin is protected. Changing your own password keeps your session and signs out your other sessions.
+
+## SEO and analytics
+
+- Every public page: unique title, meta description, canonical, Open Graph and Twitter card (layout, fed by `website_pages` or the post), one H1, BreadcrumbList on inner pages.
+- Structured data (`partials/schema_org`): Organization and WebSite on every page, built only from Settings (empty values are left out). Service on the collection, biogas and industrial pages (`Pages::SERVICES`); the organic fertilizer page waits for confirmation. Article on blog posts.
+- Images: WebP `<picture>` sources and `loading="lazy"` (except the hero image, which loads first).
+- Analytics (`partials/analytics_head`): nothing loads until an ID is saved in Settings. With a Tag Manager ID, GTM loads and GA4 is configured inside GTM. With only a GA4 ID, gtag.js loads and `app.js` forwards the dataLayer events to `gtag()`. IDs are checked against their format before they are printed.
+- Events: `form_submit`, `generate_lead`, `collection_enquiry`, `industrial_enquiry`, `contact_enquiry` (only after a new lead is saved, once per reference), `whatsapp_click`, `phone_click`, `email_click`.
 
 ## Security
 

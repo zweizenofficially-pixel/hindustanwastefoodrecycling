@@ -41,9 +41,14 @@ $ogImage   = base_url($seo['image'] ?? setting('default_og_image', 'assets/image
   <link rel="preload" href="<?= base_url('assets/fonts/inter-latin-wght-normal.woff2') ?>" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="<?= asset('assets/vendor/bootstrap/bootstrap.min.css') ?>">
   <link rel="stylesheet" href="<?= asset('assets/css/app.css') ?>">
+  <?= $this->include('partials/schema_org') ?>
+  <?= $this->include('partials/analytics_head') ?>
   <?= $this->renderSection('head') ?>
 </head>
 <body>
+<?php if (preg_match('/^GTM-[A-Z0-9]{4,12}$/', (string) setting('gtm_id'))): ?>
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=<?= e(setting('gtm_id')) ?>" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
+<?php endif ?>
   <a class="skip-link" href="#main">Skip to content</a>
   <?= $this->include('partials/navbar') ?>
 

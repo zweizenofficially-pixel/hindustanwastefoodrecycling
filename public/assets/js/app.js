@@ -25,7 +25,16 @@
   }
 
   var meta = function (n) { var m = document.querySelector('meta[name="' + n + '"]'); return m ? m.getAttribute('content') : ''; };
-  var push = function (o) { window.dataLayer = window.dataLayer || []; window.dataLayer.push(o); };
+  // GTM reads dataLayer events itself; with GA4 only (no GTM) the same events are sent through gtag().
+  var push = function (o) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(o);
+    if (window.hwfrAnalytics === 'ga4' && typeof window.gtag === 'function') {
+      var params = {};
+      Object.keys(o).forEach(function (k) { if (k !== 'event') params[k] = o[k]; });
+      window.gtag('event', o.event, params);
+    }
+  };
 
   // Contact-link clicks → dataLayer (whatsapp_click / phone_click / email_click) and a server-side count.
   document.addEventListener('click', function (ev) {

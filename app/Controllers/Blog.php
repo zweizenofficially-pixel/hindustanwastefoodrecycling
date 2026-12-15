@@ -45,6 +45,18 @@ class Blog extends BaseController
                 'canonical'   => site_url('knowledge-centre/' . $post['slug']),
                 'image'       => $post['featured_path'] ?? null,
                 'og_type'     => 'article',
+                'schema'      => [array_filter([
+                    '@type'            => 'Article',
+                    'headline'         => mb_substr($post['title'], 0, 110),
+                    'description'      => $post['meta_description'] ?: ($post['excerpt'] ?: null),
+                    'image'            => empty($post['featured_path']) ? null : base_url($post['featured_path']),
+                    'datePublished'    => date(DATE_ATOM, strtotime($post['published_at'])),
+                    'dateModified'     => date(DATE_ATOM, strtotime($post['updated_at'] ?? $post['published_at'])),
+                    'author'           => ['@id' => site_url() . '#organization'],
+                    'publisher'        => ['@id' => site_url() . '#organization'],
+                    'mainEntityOfPage' => site_url('knowledge-centre/' . $post['slug']),
+                    'articleSection'   => $post['category_name'] ?? null,
+                ])],
             ],
         ]);
     }

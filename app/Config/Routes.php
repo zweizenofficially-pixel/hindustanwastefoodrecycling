@@ -11,6 +11,8 @@ $routes->get('knowledge-centre', 'Blog::index');
 $routes->get('knowledge-centre/category/(:segment)', 'Blog::category/$1');
 $routes->get('knowledge-centre/(:segment)', 'Blog::show/$1');
 $routes->get('style-guide', 'StyleGuide::index');
+$routes->get('sitemap.xml', 'Seo::sitemap');
+$routes->get('robots.txt', 'Seo::robots');
 
 // Enquiry forms: 5 submissions per IP per 10 minutes per form.
 $routes->post('enquiry/(collection|industrial|contact)', 'Enquiries::submit/$1', ['filter' => 'throttle:5,600']);
