@@ -5,7 +5,7 @@ Each phase begins with a short plan (objective, files, dependencies) and ends wi
 | Phase | Objective | Main deliverables | Depends on | Done when |
 |---|---|---|---|---|
 | **1. Audit** ✓ | Inspect the environment and live site, set up locally | CI 4.7.7 project, `hwfr_db`, `.env`, the four audit docs | — | You approve the audit |
-| **2. Architecture and database** | Finalise structure and schema | Migrations for all tables, models, roles/permissions/settings seeders, `Config/Hwfr.php`, git init | Phase 1 approval | `php spark migrate` and `db:seed` run cleanly; rollback tested |
+| **2. Architecture and database** ✓ | Finalise structure and schema | Migrations for all tables, models, roles/permissions/settings seeders, `Config/Hwfr.php`, git init | Phase 1 approval | `php spark migrate` and `db:seed` run cleanly; rollback tested |
 | **3. Design system** | Brand look and reusable UI | Bootstrap 5, `app.css` tokens (colours, type, spacing), logo and favicon set (PNG, WebP, ICO, apple-touch), header, footer, breadcrumb, CTA, service card and WhatsApp partials | Phase 2; logo files | Style-guide page renders at mobile, tablet and desktop sizes |
 | **4. Frontend pages** | The 8 public pages | Home, About, Food Waste Collection, Food Waste to Biogas, Organic Fertilizer and Agriculture, Industrial Partnerships, Contact, Knowledge Centre (list and article) | Phase 3; **requirements document** | Every URL returns 200, has unique meta, one H1 and alt text, and passes the link check |
 | **5. CI4 backend** | Controllers, services, filters | Public, enquiry and blog controllers; `LeadService`, `SettingsService`, `SeoService`; auth, permission and throttle filters | Phase 2 | Feature tests pass |
@@ -18,9 +18,9 @@ Each phase begins with a short plan (objective, files, dependencies) and ends wi
 ## Blockers you can clear now
 
 1. Share the **requirements document** (needed for Phase 4 content).
-2. Confirm the **contact details** (phone, WhatsApp, email, address) and **service areas**.
+2. Send the **full address**. Phone, WhatsApp, email and service area (Kolkata) are received.
 3. Send a **transparent PNG or SVG logo**, if available.
-4. Approve `git init` in the project folder.
+4. Choose the **admin login email** for the first Super Admin account.
 
 ## Working rules
 

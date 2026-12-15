@@ -1,6 +1,8 @@
-# DATABASE SCHEMA (proposed for Phase 2)
+# DATABASE SCHEMA (implemented in Phase 2)
 
 Engine: InnoDB, utf8mb4_unicode_ci, database `hwfr_db`. All tables have `id INT UNSIGNED AUTO_INCREMENT PK` and `created_at` / `updated_at DATETIME NULL` (CI model timestamps). Tables marked **SD** also have `deleted_at DATETIME NULL` (CI soft deletes).
+
+**Implementation notes (Phase 2):** status columns are `VARCHAR(20)` with allowed values validated in the models (kivotec convention, portable across MySQL and MariaDB), not database ENUMs. Every nullable foreign key is `ON DELETE SET NULL ON UPDATE CASCADE`, and pivot tables use `ON DELETE CASCADE`. Migrations are in `app/Database/Migrations/2026-12-15-10000*`, shared helpers in `app/Database/SchemaMigration.php`, and tests in `tests/database/SchemaTest.php` (separate `hwfr_test` database).
 
 ## Access control
 
@@ -96,4 +98,11 @@ Three separate tables, as the brief requires, each with a common block:
 
 ## Seeders (configuration only)
 
-`RolesPermissionsSeeder`, `SettingsSeeder` (keys with **empty** values, filled in by you via admin), `PagesSeeder` (8 page records with slugs and draft placeholder text), `BlogCategoriesSeeder` (only with category names you approve). No fake leads or testimonials.
+`php spark db:seed DatabaseSeeder`. Safe to re-run, because existing rows are kept.
+
+- `RolesPermissionsSeeder`: 4 roles and 12 permissions
+- `SettingsSeeder`: phone +91 81000 71725, WhatsApp 918100071725 with the prefilled message, email and lead notifications to zns@gmail.com, service area Kolkata. Address, legal name, social links, SMTP and GA4/GTM start **empty** (pending).
+- `PagesSeeder`: the 8 pages with slug, H1 and SEO title and description. Body content comes in Phase 4.
+- `AdminSeeder`: kivotec style. It creates the first Super Admin from `admin.email` / `admin.password` in `.env`, only when no admin exists. It is skipped until `admin.email` is set.
+
+No fake leads or testimonials are seeded.

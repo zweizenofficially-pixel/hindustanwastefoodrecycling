@@ -55,11 +55,11 @@ No requirements document was attached to this thread. The master brief mentions 
 |---|---|---|
 | 1 | Requirements / business document | Page content, sections, tone |
 | 2 | Registered business name and legal entity | Footer, Organization schema |
-| 3 | Phone number(s) | Header, click-to-call, schema |
-| 4 | WhatsApp number | Floating button |
-| 5 | Business email(s) and lead notification recipient | Contact links, admin alerts |
+| 3 | ✓ Phone: +91 81000 71725 (received) | Header, click-to-call, schema |
+| 4 | ✓ WhatsApp: 918100071725 (received) | Floating button |
+| 5 | ✓ Email and lead notifications: zns@gmail.com (received) | Contact links, admin alerts |
 | 6 | Registered or office address | Contact page, schema, map |
-| 7 | Confirmed service areas (cities or districts) | SEO targeting. No location pages until these are confirmed. |
+| 7 | ✓ Service area: Kolkata (received) | SEO targeting. No location pages until these are confirmed. |
 | 8 | Accepted waste types, minimum quantity and collection frequencies | Form options |
 | 9 | Plant status: operational or planned, ownership or partner | Biogas page wording. No capacity figures unless they are provided and true. |
 | 10 | Licences or approvals you hold (PCB/SPCB consent, GST, etc.) | Shown only if real and supplied |
@@ -83,4 +83,4 @@ No requirements document was attached to this thread. The master brief mentions 
 
 ## 8. Git
 
-The folder is not a git repository yet. A local `git init` with an initial commit is recommended before Phase 2, to allow rollback. `.env`, `writable/` and `vendor/` are already ignored. This happens on your approval.
+Private repo: https://github.com/zweizenofficially-pixel/hindustanwastefoodrecycling (branch `main`). Every phase is committed and pushed. `.env` is never committed.
