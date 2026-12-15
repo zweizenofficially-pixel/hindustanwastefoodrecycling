@@ -44,6 +44,8 @@ class Dashboard extends AdminController
         return $this->render('dashboard', [
             'counts'    => $counts,
             'byType'    => $byType,
+            'clicks'    => array_column(db_connect()->table('click_events')->select('type, COUNT(*) AS n')
+                ->where('created_at >=', date('Y-m-d H:i:s', strtotime('-30 days')))->groupBy('type')->get()->getResultArray(), 'n', 'type'),
             'recent'    => array_slice($recent, 0, 10),
             'followups' => $followups,
             'canLeads'  => $this->can('leads.view'),

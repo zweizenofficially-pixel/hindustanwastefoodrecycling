@@ -58,8 +58,10 @@ final class EnquiryTest extends CIUnitTestCase
         $this->assertTrue($json['ok']);
         $this->assertMatchesRegularExpression('/^HWFR-COL-\d{4}-\d{5}$/', $json['reference']);
         $this->seeInDatabase('collection_enquiries', [
-            'reference_no' => $json['reference'], 'mobile' => '9830012345', 'email' => 'kitchen@example.com', 'status' => 'new', 'email_status' => 'pending',
+            'reference_no' => $json['reference'], 'mobile' => '9830012345', 'email' => 'kitchen@example.com', 'status' => 'new', 'email_status' => 'failed',
         ]);
+        // No SMTP in the test settings: the lead is kept and the reason is recorded on it.
+        $this->seeInDatabase('collection_enquiries', ['reference_no' => $json['reference'], 'email_error' => 'SMTP is not configured (Settings → Email).']);
     }
 
     public function testIndustrialAndContactEnquiries(): void
@@ -135,5 +137,79 @@ final class EnquiryTest extends CIUnitTestCase
     {
         $this->send('contact', ['name' => 'No Token', 'mobile' => '9830012345', 'message' => 'Hello without a token'])->assertStatus(403);
         $this->dontSeeInDatabase('contact_enquiries', ['name' => 'No Token']);
+    }
+
+    // ---- Phase 7 ----
+
+    public function testHoneypotRejectsAndSavesNothing(): void
+    {
+        $result = $this->send('contact', ['name' => 'Bot', 'mobile' => '9830012345', 'message' => 'Buy cheap things now', 'website' => 'http://spam.example']);
+
+        $result->assertStatus(400);
+        $this->assertFalse(json_decode($result->getJSON(), true)['ok']);
+        $this->dontSeeInDatabase('contact_enquiries', ['name' => 'Bot']);
+    }
+
+    public function testNotifyEmailsTheTeamAndMarksTheLeadSent(): void
+    {
+        $saved  = (new \App\Services\LeadService())->create('collection', $this->collection(['name' => 'Asha <b>Das</b>']));
+        $mailer = new class () extends \App\Libraries\Mailer {
+            public array $sent = [];
+
+            public function send($to, string $subject, string $html, ?string $replyTo = null): bool
+            {
+                $this->sent[] = compact('to', 'subject', 'html', 'replyTo');
+
+                return true;
+            }
+        };
+
+        $this->assertTrue((new \App\Services\LeadService())->notify('collection', $saved['id'], $mailer));
+        $mail = $mailer->sent[0];
+        $this->assertSame('zns@gmail.com', $mail['to']); // seeded "Send new enquiries to"
+        $this->assertStringContainsString($saved['reference'], $mail['subject']);
+        $this->assertStringContainsString('Asha &lt;b&gt;Das&lt;/b&gt;', $mail['html']);
+        $this->assertStringContainsString('admin/leads/collection/' . $saved['id'], $mail['html']);
+        $this->assertSame('kitchen@example.com', $mail['replyTo']);
+        $this->seeInDatabase('collection_enquiries', ['id' => $saved['id'], 'email_status' => 'sent', 'email_error' => null]);
+    }
+
+    public function testDuplicateIsNotEmailedAgain(): void
+    {
+        $data = $this->collection();
+        $ref  = json_decode($this->send('collection', $data)->getJSON(), true)['reference'];
+        $this->db->table('collection_enquiries')->where('reference_no', $ref)->update(['email_status' => 'sent', 'email_error' => null]);
+
+        $again = json_decode($this->send('collection', $data)->getJSON(), true);
+        $this->assertTrue($again['duplicate']);
+        $this->seeInDatabase('collection_enquiries', ['reference_no' => $ref, 'email_status' => 'sent']);
+    }
+
+    public function testPlainFormPostRedirectsWithFlashForThatForm(): void
+    {
+        $result = $this->post('enquiry/contact', ['name' => 'No Script', 'mobile' => '9830012399', 'message' => 'Posting without JavaScript.', 'form_token' => FormGuard::token(time() - 10)]);
+
+        $result->assertRedirect();
+        $result->assertSessionHas('form_type', 'contact');
+        $this->assertStringContainsString('reference number is HWFR-CON-', (string) session('success'));
+    }
+
+    public function testFormsRenderWithHoneypotAndChoices(): void
+    {
+        $page = $this->get('food-waste-collection');
+        $page->assertSee('data-enquiry="collection"', null, false);
+        $page->assertSee('name="website"', null, false);
+        $page->assertSee('<option>Twice a week</option>', null, false);
+        $this->get('industrial-commercial-partnerships')->assertSee('name="company_name"', null, false);
+        $this->get('contact-us')->assertSee('action="' . site_url('enquiry/contact') . '"', null, false);
+    }
+
+    public function testClickTrackingStoresOnlyTypeAndPath(): void
+    {
+        $this->post('track/click', ['type' => 'whatsapp', 'page' => '/contact-us?name=secret'])->assertStatus(204);
+        $this->post('track/click', ['type' => 'fax', 'page' => '/'])->assertStatus(204);
+
+        $this->seeInDatabase('click_events', ['type' => 'whatsapp', 'page' => '/contact-us']);
+        $this->dontSeeInDatabase('click_events', ['type' => 'fax']);
     }
 }

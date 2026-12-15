@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Libraries\LeadTypes;
+use App\Libraries\Mailer;
 use App\Models\EnquiryModel;
 use Config\Hwfr;
 
@@ -137,7 +139,47 @@ class LeadService
         return ['ok' => true, 'duplicate' => false, 'reference' => $reference, 'id' => $id];
     }
 
-    /** "+91 98300-12345", "098300 12345" and "9830012345" all become "9830012345". Anything else is returned as typed. */
+    /**
+     * Emails the team about a saved enquiry and records the outcome on the lead
+     * (email_status sent|failed, email_error). Never throws: a failed email never loses the lead.
+     */
+    public function notify(string $type, int $id, ?Mailer $mailer = null): bool
+    {
+        $model = LeadTypes::model($type);
+        $lead  = $model->find($id);
+        if ($lead === null) {
+            return false;
+        }
+
+        $rows = [];
+        foreach (LeadTypes::FIELDS[$type] as $field => $label) {
+            if (($lead[$field] ?? null) !== null && $lead[$field] !== '') {
+                $rows[$label] = (string) $lead[$field];
+            }
+        }
+        $rows['Page']     = (string) ($lead['source_page'] ?? '');
+        $rows['Received'] = date('d M Y, H:i', strtotime((string) $lead['created_at']));
+        $rows             = array_filter($rows, static fn ($v) => $v !== '');
+
+        $mailer ??= new Mailer();
+        $label    = LeadTypes::LABELS[$type];
+        $name     = (string) ($lead[LeadTypes::NAME[$type]] ?? '');
+        $sent     = $mailer->send(
+            (string) (setting('lead_notify_email') ?: setting('email')),
+            'New ' . strtolower($label) . ' enquiry ' . $lead['reference_no'] . ($name !== '' ? ' from ' . $name : ''),
+            view('emails/lead', ['label' => $label, 'reference' => $lead['reference_no'], 'rows' => $rows, 'url' => site_url('admin/leads/' . $type . '/' . $id)]),
+            $lead['email'] ?? null,
+        );
+
+        $model->update($id, ['email_status' => $sent ? 'sent' : 'failed', 'email_error' => $sent ? null : $mailer->lastError()]);
+        if (! $sent) {
+            log_message('error', 'Lead email not sent for {ref}: {error}', ['ref' => $lead['reference_no'], 'error' => $mailer->lastError()]);
+        }
+
+        return $sent;
+    }
+
+    /** '+91 98300-12345', '098300 12345' and '9830012345' all become '9830012345'. Anything else is returned as typed. */
     public static function normaliseMobile(string $value): string
     {
         $digits = preg_replace('/\D+/', '', $value);

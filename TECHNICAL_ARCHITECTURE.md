@@ -28,7 +28,7 @@ app/
                  Throttle ("throttle:max,seconds"), CsrfGuard, SecurityHeaders
   Libraries/     Settings (cached website_settings), Access (admin permissions), FormGuard (signed page token),
                  RateLimiter (cache-based), HtmlSanitizer (blog HTML allowlist), LeadTypes (CRM field maps);
-                 Phase 7: Mailer
+                 Mailer (SMTP from Settings, never throws)
   Services/      LeadService (validate, de-duplicate, save, reference number),
                  MediaService (validate, re-encode, WebP copy, delete)
   Models/        one per table; EnquiryModel base for the three enquiry tables
@@ -62,7 +62,8 @@ Settings, SEO metadata and permissions are handled by the `Settings` and `Access
 | `/admin/users...`, `/admin/roles...` | `Admin\Users`, `Admin\Roles` | `can:users.manage` |
 | `/admin/activity` | `Admin\Activity` | `can:activity.view` |
 | `/admin/profile` | `Admin\Profile` | any signed-in admin |
-| Phase 8: `/sitemap.xml`, `/robots.txt`; Phase 7: `POST /track/click` | | |
+| `POST /track/click` | `Track::click` (WhatsApp/phone/email click counts: type and path only) | `throttle:30,600`; exempt from CSRF so a click does not rotate the page token |
+| Phase 8: `/sitemap.xml`, `/robots.txt` | | |
 
 ## Enquiry submission flow
 
@@ -73,7 +74,10 @@ Settings, SEO metadata and permissions are handled by the `Settings` and `Access
 5. Duplicate guard: an identical submission within 24 hours returns the existing reference and saves nothing.
 6. The service inserts the row and sets the reference `HWFR-COL|IND|CON-YYMM-00042` inside one transaction. It reports success only if the transaction commits. Otherwise the caller gets a 500 with a "please call or WhatsApp us" message.
 7. JSON reply: `{ok, reference, duplicate, message, csrf}`, or `{ok:false, fieldErrors}` with status 422. A plain form post without JS is redirected back with a flash message.
-8. Phase 7: after the commit, notify the admin by email and record `email_status`. Phase 8: the browser pushes `generate_lead` once, only when `ok && !duplicate`.
+8. After the commit (never for a duplicate), `LeadService::notify()` emails the addresses in Settings → "Send new enquiries to" through `Mailer` and records `email_status` (sent/failed) and `email_error` on the lead. A failed or unconfigured email never loses the lead; the admin lead page shows the status.
+9. The browser then pushes `form_submit`, `generate_lead` and `{type}_enquiry` to the dataLayer, once per reference and only when `ok && !duplicate`.
+
+Spam protection: CSRF, the signed form token (minimum 2 seconds), a hidden honeypot field (`website`; filled → 400, nothing saved), the per-IP throttle and the 24-hour duplicate guard. Without JavaScript the form posts normally and the page shows the result for that form (flash `form_type`).
 
 ## Admin authentication
 

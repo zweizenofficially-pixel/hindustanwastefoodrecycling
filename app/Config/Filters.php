@@ -79,7 +79,9 @@ class Filters extends BaseFilters
     public array $globals = [
         'before' => [
             // 'honeypot',
-            'csrf',
+            // track/click only counts link clicks (type + path) and is throttled; a token check there would rotate
+            // the page's CSRF token on every click and break the enquiry form that follows.
+            'csrf' => ['except' => ['track/click']],
             'invalidchars',
         ],
         'after' => [

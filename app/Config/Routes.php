@@ -14,6 +14,7 @@ $routes->get('style-guide', 'StyleGuide::index');
 
 // Enquiry forms: 5 submissions per IP per 10 minutes per form.
 $routes->post('enquiry/(collection|industrial|contact)', 'Enquiries::submit/$1', ['filter' => 'throttle:5,600']);
+$routes->post('track/click', 'Track::click', ['filter' => 'throttle:30,600']);
 
 // Admin. adminsession runs on admin/* from Config\Filters; adminauth guards everything but sign-in.
 $routes->get('admin/login', 'Admin\Auth::login');

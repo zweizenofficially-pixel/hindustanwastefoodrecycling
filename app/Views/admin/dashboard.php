@@ -69,6 +69,14 @@
         <?php endforeach ?>
       </ul>
     </div>
+    <div class="panel mt-4">
+      <h2 class="h5 mb-3">Contact clicks (last 30 days)</h2>
+      <ul class="list-unstyled mb-0">
+        <?php foreach (['whatsapp' => 'WhatsApp', 'phone' => 'Phone', 'email' => 'Email'] as $k => $l): ?>
+          <li class="d-flex justify-content-between py-1"><span><?= $l ?></span><strong><?= number_format((int) ($clicks[$k] ?? 0)) ?></strong></li>
+        <?php endforeach ?>
+      </ul>
+    </div>
   </div>
 </div>
 <?php endif ?>

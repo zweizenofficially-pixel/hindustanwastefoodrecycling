@@ -1,6 +1,6 @@
 # Admin User Guide
 
-How to use the website's admin area. It covers what is built so far (up to Phase 6). Email notifications (Phase 7) and analytics (Phase 8) will be added to this guide when they are built.
+How to use the website's admin area. It covers what is built so far (up to Phase 7). Analytics (Phase 8) will be added when it is built.
 
 ## Signing in
 
@@ -26,6 +26,7 @@ A Super Admin can change what Manager, Sales and Editor can do under **Roles**. 
 - Counts of all enquiries, and of New, Contacted, Qualified and Converted ones, plus the last 30 days.
 - The 10 most recent enquiries.
 - Follow-ups due in the next 7 days and overdue ones (shown in red).
+- WhatsApp, phone and email link clicks on the website in the last 30 days.
 
 ## Enquiries (lead CRM)
 
@@ -39,6 +40,8 @@ There are three tabs, one per website form: **Food waste collection**, **Industr
   - add a **follow-up** with a date and time, and mark it Done or Cancelled later.
 - **Export CSV** downloads the current tab with its filters applied, ready for Excel. Every export is logged.
 - **Delete** (Super Admin and Manager) hides the enquiry. It stays in the database and can be restored by a developer if needed.
+
+**Email alerts:** every new enquiry is emailed to the address(es) in Settings → "Send new enquiries to". The enquiry page shows whether the email was sent; if it failed (for example because SMTP is not set up yet), the reason is shown there, and the enquiry itself is always saved. A repeated submission of the same details within 24 hours is not saved or emailed twice.
 
 Each enquiry has a reference such as `HWFR-COL-2612-00042`. The customer sees this number after submitting, so use it when they call.
 

@@ -12,8 +12,11 @@ use App\Services\LeadService;
  */
 class Enquiries extends BaseController
 {
+    private string $formType = '';
+
     public function submit(string $type)
     {
+        $this->formType = $type;
         $isJson = str_contains(strtolower($this->request->getHeaderLine('Content-Type')), 'json');
         $input  = $isJson ? json_decode((string) $this->request->getBody(), true) : $this->request->getPost();
         $input  = is_array($input) ? $input : [];
@@ -23,7 +26,15 @@ class Enquiries extends BaseController
             return $this->reply(['ok' => false, 'error' => $guard, 'refresh' => true], 400);
         }
 
-        $result = (new LeadService())->create($type, $input, [
+        // Honeypot: the hidden "website" field is empty for people and filled by most bots. Nothing is saved.
+        if (trim((string) ($input['website'] ?? '')) !== '') {
+            log_message('info', 'Enquiry honeypot filled ({type}) from {ip}', ['type' => $type, 'ip' => $this->request->getIPAddress()]);
+
+            return $this->reply(['ok' => false, 'error' => 'Your request could not be sent. Please call or WhatsApp us instead.'], 400);
+        }
+
+        $service = new LeadService();
+        $result  = $service->create($type, $input, [
             'source_page'  => $input['source_page'] ?? (string) $this->request->getHeaderLine('Referer'),
             'utm_source'   => $input['utm_source'] ?? '',
             'utm_medium'   => $input['utm_medium'] ?? '',
@@ -33,6 +44,10 @@ class Enquiries extends BaseController
         ]);
 
         if ($result['ok']) {
+            if (! $result['duplicate']) {
+                $service->notify($type, $result['id']); // the lead is already committed; email failures are recorded, not shown
+            }
+
             return $this->reply([
                 'ok'        => true,
                 'reference' => $result['reference'],
@@ -57,7 +72,9 @@ class Enquiries extends BaseController
             return $this->response->setStatusCode($status)->setJSON($body + ['csrf' => csrf_hash()]);
         }
 
-        $redirect = redirect()->back()->with($body['ok'] ? 'success' : 'error', $body['message'] ?? $body['error']);
+        // form_type tells the page which of its forms the flash message belongs to.
+        $redirect = redirect()->back()->with($body['ok'] ? 'success' : 'error', $body['message'] ?? $body['error'])
+            ->with('form_type', $this->formType);
 
         return $body['ok'] ? $redirect : $redirect->withInput()->with('fieldErrors', $body['fieldErrors'] ?? []);
     }

@@ -241,3 +241,11 @@ h3, .h3 { font-size: clamp(1.2rem, 1.8vw, 1.45rem); }
 .prose img { max-width: 100%; height: auto; border-radius: var(--hw-radius); }
 .empty-state { padding: 3rem 1.5rem; text-align: center; border-radius: var(--hw-radius); background: var(--hw-natural); }
 .ar-4x3 { aspect-ratio: 4 / 3; } .ar-3x2 { aspect-ratio: 3 / 2; } .ar-16x9 { aspect-ratio: 16 / 9; } .ar-1x1 { aspect-ratio: 1; } .ar-4x5 { aspect-ratio: 4 / 5; }
+
+/* Enquiry forms (Phase 7) */
+.hp-field { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.enquiry-direct { border-top: 1px solid var(--hw-line); }
+.enquiry-success { text-align: center; padding: 1rem 0; }
+.enquiry-success:focus { outline: none; }
+.enquiry-success-icon { width: 3.5rem; height: 3.5rem; margin: 0 auto 1rem; border-radius: 50%; display: grid; place-items: center; background: var(--hw-eco); color: #fff; }
+.enquiry-success-icon .icon { width: 1.75rem; height: 1.75rem; }
