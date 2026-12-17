@@ -36,6 +36,28 @@ abstract class AdminController extends BaseController
         return redirect()->back()->withInput()->with('errors', $errors);
     }
 
+    /** Insert or update website_settings rows; returns the keys that changed. */
+    protected function saveSettings(string $group, array $values): array
+    {
+        $model   = new \App\Models\SettingModel();
+        $changed = [];
+        foreach ($values as $key => $value) {
+            $row = $model->where('key', $key)->first();
+            if ($row === null) {
+                if ($value !== '') {
+                    $model->insert(['group' => $group, 'key' => $key, 'value' => $value, 'is_secret' => 0]);
+                    $changed[] = $key;
+                }
+            } elseif ((string) $row['value'] !== $value) {
+                $model->update($row['id'], ['value' => $value]);
+                $changed[] = $key;
+            }
+        }
+        service('settings')->flush();
+
+        return $changed;
+    }
+
     protected function notFound(): PageNotFoundException
     {
         return PageNotFoundException::forPageNotFound();

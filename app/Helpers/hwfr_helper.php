@@ -102,18 +102,26 @@ if (! function_exists('icon')) {
 }
 
 if (! function_exists('nav_items')) {
-    /** Primary navigation: [label, path]. */
-    function nav_items(): array
+    /** Menu links as [label, link, new tab]: header (default) or menu_footer_1 / menu_footer_2. */
+    function nav_items(string $menu = 'menu_header'): array
     {
-        return [
-            ['About', 'about-us'],
-            ['Collection', 'food-waste-collection'],
-            ['Biogas', 'food-waste-to-biogas'],
-            ['Organic Fertilizer', 'organic-fertilizer-agriculture'],
-            ['Partnerships', 'industrial-commercial-partnerships'],
-            ['Knowledge Centre', 'knowledge-centre'],
-            ['Contact', 'contact-us'],
+        // [label, link, new tab] from Admin > Menus and header
+        return array_map(static fn ($r) => [$r['label'] ?? '', $r['link'] ?? '', ($r['new_tab'] ?? '0') === '1'], \App\Libraries\Menus::get($menu));
+    }
+}
+
+if (! function_exists('tok')) {
+    /** Replace {service_areas}, {company}, {phone}, {email} in admin-written text with the current settings ($html: text is HTML, so escape the values). */
+    function tok($text, bool $html = false): string
+    {
+        $map = [
+            '{service_areas}' => (string) setting('service_areas', 'Kolkata'),
+            '{company}'       => (string) setting('company_name', 'Hindustan Waste Food Recycling'),
+            '{phone}'         => (string) setting('phone', ''),
+            '{email}'         => (string) setting('email', ''),
         ];
+
+        return strtr((string) $text, $html ? array_map('esc', $map) : $map);
     }
 }
 

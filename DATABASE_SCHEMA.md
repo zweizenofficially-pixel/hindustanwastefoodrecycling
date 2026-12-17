@@ -35,7 +35,8 @@ Seeded roles: Super Admin (all permissions), Manager (leads, CMS, blog), Sales (
 | slug | VARCHAR(120) | UNIQUE |
 | title, h1 | VARCHAR(190) | |
 | content | MEDIUMTEXT | sanitized HTML |
-| sections_json | LONGTEXT (JSON) | structured blocks per page |
+| sections_json | LONGTEXT (JSON) | page builder sections, in order: `[{type, visible, ...fields}]` (see `App\Libraries\Sections`) |
+| design_json | TEXT NULL (JSON) | per-page font and colour overrides (see `Theme::PAGE_FIELDS`) |
 | meta_title | VARCHAR(70) | |
 | meta_description | VARCHAR(170) | |
 | og_image_id | INT UNSIGNED NULL | FK→media_library SET NULL |

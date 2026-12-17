@@ -10,7 +10,7 @@ class PageModel extends Model
     protected $returnType     = 'array';
     protected $useTimestamps  = true;
     protected $useSoftDeletes = true;
-    protected $allowedFields  = ['slug', 'title', 'h1', 'content', 'sections_json', 'meta_title', 'meta_description', 'og_image_id', 'status', 'sort_order', 'updated_by'];
+    protected $allowedFields  = ['slug', 'title', 'h1', 'content', 'sections_json', 'design_json', 'meta_title', 'meta_description', 'og_image_id', 'status', 'sort_order', 'updated_by'];
 
     protected $validationRules = [
         'id'     => 'permit_empty|is_natural_no_zero',

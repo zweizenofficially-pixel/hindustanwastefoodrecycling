@@ -69,7 +69,7 @@ final class AdminCrudTest extends CIUnitTestCase
     {
         $lead = $this->lead();
         $boss = $this->admin();
-        foreach (['admin', 'admin/leads', 'admin/leads?type=industrial&status=new&q=x&from=2026-01-01', 'admin/leads/collection/' . $lead['id'], 'admin/pages', 'admin/pages/1/edit',
+        foreach (['admin', 'admin/leads', 'admin/leads?type=industrial&status=new&q=x&from=2026-01-01', 'admin/leads/collection/' . $lead['id'], 'admin/pages', 'admin/pages/1/edit', 'admin/pages/2/edit', 'admin/theme', 'admin/menus',
             'admin/media', 'admin/posts', 'admin/posts/new', 'admin/categories', 'admin/settings', 'admin/users', 'admin/users/new', 'admin/roles', 'admin/activity', 'admin/profile'] as $url) {
             $result = $this->as($boss)->get($url);
             $this->assertSame(200, $result->response()->getStatusCode(), $url);
@@ -137,21 +137,75 @@ final class AdminCrudTest extends CIUnitTestCase
         $this->assertStringNotContainsString(',=HYPERLINK', $body);
     }
 
-    public function testPageEditChangesPublicPage(): void
+    public function testPageBuilderSavesSectionsAndDesign(): void
     {
         $boss = $this->admin();
         $id   = $this->db->table('website_pages')->where('slug', 'about-us')->get()->getRow()->id;
-        $this->as($boss)->post('admin/pages/' . $id, ['title' => 'About Us', 'h1' => 'Our Story So Far', 'content' => 'A custom intro <b>paragraph</b>.', 'meta_title' => 'About HWFR', 'meta_description' => 'Desc', 'status' => 'published'])
-            ->assertRedirectTo(site_url('admin/pages'));
+        $this->as($boss)->post('admin/pages/' . $id, [
+            'builder' => '1', 'title' => 'About Us', 'meta_title' => 'About HWFR', 'meta_description' => 'Desc', 'status' => 'published',
+            'sections' => [
+                'a1' => ['type' => 'hero', 'visible' => '1', 'title' => 'Our Story So Far', 'text' => 'Intro <b>bold</b>', 'btn1_link' => 'javascript:alert(1)'],
+                'a2' => ['type' => 'rich_text', 'visible' => '1', 'title' => 'Extra block', 'body' => "Line one\n\n<script>x()</script>Line two", 'bg_color' => '#ff0000'],
+                'a3' => ['type' => 'faq', 'visible' => '0', 'title' => 'Hidden FAQ', 'items' => ['r0' => ['q' => 'Q?', 'a' => 'A.']]],
+                'a4' => ['type' => 'nope', 'title' => 'Unknown type'],
+            ],
+            'design_heading_font' => 'poppins', 'design_primary' => '#123456', 'design_accent' => 'red;}body{x',
+        ])->assertRedirectTo(site_url('admin/pages/' . $id . '/edit'));
+
+        $row = $this->db->table('website_pages')->where('id', $id)->get()->getRowArray();
+        $this->assertSame('Our Story So Far', $row['h1']);
+        $this->assertCount(3, json_decode($row['sections_json'], true));
+        $this->assertSame(['heading_font' => 'poppins', 'primary' => '#123456'], json_decode($row['design_json'], true));
 
         $page = $this->get('about-us');
         $page->assertSee('Our Story So Far');
-        $page->assertSee('A custom intro &lt;b&gt;paragraph&lt;/b&gt;.', null, false);
+        $page->assertSee('Intro &lt;b&gt;bold&lt;/b&gt;', null, false);
+        $page->assertSee('Extra block');
+        $page->assertSee('--sec-bg:#ff0000', null, false);
+        $page->assertDontSee('Hidden FAQ');
+        $page->assertDontSee('<script>x()', null, false);
+        $page->assertDontSee('javascript:alert', null, false);
+        $page->assertSee('family=Poppins', null, false);
+        $page->assertSee('#123456', null, false);
         $page->assertSee('<title>About HWFR</title>', null, false);
 
-        $home = $this->db->table('website_pages')->where('slug', 'home')->get()->getRow()->id;
-        $this->as($boss)->post('admin/pages/' . $home, ['title' => 'Home', 'status' => 'draft']);
-        $this->seeInDatabase('website_pages', ['slug' => 'home', 'status' => 'published']);
+        // A post without the builder flag must not wipe sections; home stays published.
+        $home = $this->db->table('website_pages')->where('slug', 'home')->get()->getRow();
+        $this->as($boss)->post('admin/pages/' . $home->id, ['title' => 'Home', 'status' => 'draft']);
+        $this->seeInDatabase('website_pages', ['slug' => 'home', 'status' => 'published', 'sections_json' => $home->sections_json]);
+    }
+
+    public function testThemeAndMenusChangePublicSite(): void
+    {
+        $boss = $this->admin();
+        $this->as($boss)->post('admin/theme', ['theme_h1_font' => 'playfair-display', 'theme_h1_size' => '52', 'theme_h1_color' => '#111111', 'theme_c_primary' => '#0a5c36', 'theme_body_size' => '1rem;}x{', 'theme_btn_radius' => 'pill'])
+            ->assertRedirect();
+        $this->assertSame('', (string) setting('theme_body_size', ''));
+        $this->as($boss)->post('admin/theme', ['theme_h1_font' => 'playfair-display', 'theme_h1_size' => '52', 'theme_h1_color' => '#111111', 'theme_c_primary' => '#0a5c36'])
+            ->assertRedirectTo(site_url('admin/theme'));
+        service('settings')->flush();
+
+        $this->as($boss)->post('admin/menus', [
+            'menu_header' => ['r0' => ['label' => 'Our Plant', 'link' => 'food-waste-to-biogas', 'new_tab' => '0'], 'r1' => ['label' => 'Bad', 'link' => 'javascript:alert(1)']],
+            'header_cta_label' => 'Book a pickup', 'header_cta_link' => 'contact-us', 'topbar_show' => '0', 'topbar_text' => '',
+            'footer_col1_title' => 'Explore', 'menu_footer_1' => ['r0' => ['label' => 'Home', 'link' => '/']],
+            'footer_col2_title' => '', 'menu_footer_2' => [], 'footer_bottom_text' => 'Proudly in {service_areas}',
+        ])->assertRedirectTo(site_url('admin/menus'));
+        service('settings')->flush();
+
+        $page = $this->get('/');
+        $page->assertSee('family=Playfair+Display', null, false);
+        $page->assertSee('font-size:52px', null, false);
+        $page->assertSee('#0a5c36', null, false);
+        $page->assertSee('Our Plant');
+        $page->assertSee('Book a pickup');
+        $page->assertSee('Explore');
+        $page->assertSee('Proudly in');
+        $page->assertDontSee('javascript:alert', null, false);
+        $page->assertDontSee('class="topbar', null, false);
+
+        $this->as($boss)->post('admin/theme', ['reset' => '1'])->assertRedirectTo(site_url('admin/theme'));
+        $this->dontSeeInDatabase('website_settings', ['key' => 'theme_h1_font']);
     }
 
     public function testPostsCategoriesAndPublishPermission(): void

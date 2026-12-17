@@ -486,3 +486,13 @@ h3, .h3 { font-size: clamp(1.2rem, 1.8vw, 1.45rem); }
 .service-card .card-motif { margin-bottom: 1.1rem; }
 .flow-item .motif { width: 64px; height: 64px; margin-bottom: .75rem; }
 .motif-sm { width: 52px; height: 52px; }
+
+/* ---------- Page builder sections (admin-set colours and spacing) ---------- */
+.section-compact { padding-block: calc(var(--hw-section-y) * .55); }
+.sec-has-bg { background: var(--sec-bg) !important; }
+.sec-has-text, .sec-has-text p, .sec-has-text .lead, .sec-has-text li, .sec-has-text .text-muted-hw, .sec-has-text .hero-points { color: var(--sec-text) !important; }
+.sec-has-heading h1, .sec-has-heading h2, .sec-has-heading h3, .sec-has-heading .eyebrow { color: var(--sec-heading) !important; }
+.sec-body > :last-child { margin-bottom: 0; }
+.faq-list { max-width: 52rem; }
+.faq-list .accordion-button { font: 650 1.05rem var(--hw-font-head); color: var(--hw-forest); }
+.faq-list .accordion-button:not(.collapsed) { background: var(--hw-leaf-100); box-shadow: none; }

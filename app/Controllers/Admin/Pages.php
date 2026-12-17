@@ -2,12 +2,15 @@
 
 namespace App\Controllers\Admin;
 
+use App\Controllers\Pages as PublicPages;
+use App\Libraries\Sections;
+use App\Libraries\Theme;
 use App\Models\MediaModel;
 use App\Models\PageModel;
 
 /**
- * Website pages: heading, intro text, SEO metadata, share image and status.
- * Page layouts and section copy live in the page templates; the intro text replaces the hero paragraph.
+ * Website pages: SEO metadata, share image, status, per-page design (fonts, colours) and the
+ * page builder (sections that can be added, edited, reordered, hidden and deleted).
  */
 class Pages extends AdminController
 {
@@ -23,7 +26,16 @@ class Pages extends AdminController
     {
         $page = (new PageModel())->find($id) ?? throw $this->notFound();
 
-        return $this->render('pages/edit', ['page' => $page, 'media' => $this->images()], 'Edit page: ' . $page['title']);
+        helper('builder');
+
+        return $this->render('pages/edit', [
+            'page'     => $page,
+            'media'    => $this->images(),
+            'builder'  => in_array($page['slug'], PublicPages::SLUGS, true),
+            'sections' => Sections::decode($page['sections_json']),
+            'design'   => json_decode((string) $page['design_json'], true) ?: [],
+            'ctx'      => ['images' => Sections::imageChoices()],
+        ], 'Edit page: ' . $page['title']);
     }
 
     public function update(int $id)
@@ -32,20 +44,38 @@ class Pages extends AdminController
         $page  = $model->find($id) ?? throw $this->notFound();
         $data  = [
             'title'            => trim((string) $this->request->getPost('title')),
-            'h1'               => trim((string) $this->request->getPost('h1')) ?: null,
-            'content'          => trim((string) $this->request->getPost('content')) ?: null,
             'meta_title'       => trim((string) $this->request->getPost('meta_title')) ?: null,
             'meta_description' => trim((string) $this->request->getPost('meta_description')) ?: null,
             'og_image_id'      => (int) $this->request->getPost('og_image_id') ?: null,
             'status'           => (string) $this->request->getPost('status'),
             'updated_by'       => $this->adminId(),
         ];
+        // Only a post from the builder form replaces sections, so a partial post can't wipe a page.
+        if (in_array($page['slug'], PublicPages::SLUGS, true) && $this->request->getPost('builder') === '1') {
+            $sections              = Sections::normalize($this->request->getPost('sections'));
+            $data['sections_json'] = json_encode($sections, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            // Keep the H1 column in step with the hero, for search and listings.
+            foreach ($sections as $sec) {
+                if ($sec['type'] === 'hero' && $sec['title'] !== '') {
+                    $data['h1'] = mb_substr($sec['title'], 0, 190);
+                    break;
+                }
+            }
+        }
+        $design = [];
+        foreach (Theme::PAGE_FIELDS as $key => [$type]) {
+            $v = Theme::clean($type, (string) $this->request->getPost('design_' . $key));
+            if ($v) {
+                $design[$key] = $v;
+            }
+        }
+        $data['design_json'] = $design ? json_encode($design) : null;
         if (in_array($page['slug'], self::ALWAYS_PUBLISHED, true)) {
             $data['status'] = 'published';
         }
 
         $errors = [];
-        foreach (['h1' => 190, 'meta_title' => 190, 'meta_description' => 320, 'content' => 600] as $field => $max) {
+        foreach (['meta_title' => 190, 'meta_description' => 320] as $field => $max) {
             if (mb_strlen((string) $data[$field]) > $max) {
                 $errors[] = ucfirst(str_replace('_', ' ', $field)) . " must be at most {$max} characters.";
             }
@@ -58,7 +88,7 @@ class Pages extends AdminController
         }
         self::log('page_update', 'Updated page "' . $data['title'] . '"', 'page', $id);
 
-        return redirect()->to(site_url('admin/pages'))->with('success', 'Page "' . $data['title'] . '" saved.');
+        return redirect()->to(site_url('admin/pages/' . $id . '/edit'))->with('success', 'Page "' . $data['title'] . '" saved.');
     }
 
     /** id => label for image pickers. */

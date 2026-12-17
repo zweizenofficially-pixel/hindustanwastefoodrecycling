@@ -22,12 +22,13 @@ class Media extends AdminController
         $alt   = (string) $this->request->getPost('alt_text');
         $done  = 0;
         $fails = [];
+        $last  = null;
         foreach ($files as $file) {
             if ($file->getError() === UPLOAD_ERR_NO_FILE) {
                 continue;
             }
             try {
-                $row = (new MediaService())->upload($file, $alt, $this->adminId());
+                $row = $last = (new MediaService())->upload($file, $alt, $this->adminId());
                 self::log('media_upload', 'Uploaded ' . $row['original_name'], 'media', (int) $row['id']);
                 $done++;
             } catch (RuntimeException $e) {
@@ -36,6 +37,13 @@ class Media extends AdminController
         }
         if ($done === 0 && ! $fails) {
             $fails[] = 'Choose at least one image.';
+        }
+
+        // Image fields in the page builder upload with fetch and get the new path back.
+        if ($this->request->isAJAX()) {
+            return $this->response->setJSON($last
+                ? ['path' => $last['path'], 'label' => 'Media: ' . ($last['alt_text'] ?: $last['original_name']), 'csrf' => csrf_hash()]
+                : ['error' => implode(' ', $fails), 'csrf' => csrf_hash()]);
         }
 
         $redirect = redirect()->to(site_url('admin/media'));

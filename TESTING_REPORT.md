@@ -6,17 +6,20 @@ Status on 15 Dec 2026, local environment (Windows, XAMPP: PHP 8.3.35, MariaDB 10
 
 Run with `vendor/bin/phpunit` (separate `hwfr_test` database, rebuilt by migrations and seeders).
 
-**Result: 58 tests, 311 assertions, all passing.** The only warning is that no code-coverage driver is installed, so coverage is not measured.
+**Result: 65 tests, all passing** (last full run plus re-runs of ChatTest and AdminCrudTest after the final fixes, 17 December 2026). The only warning is that no code-coverage driver is installed, so coverage is not measured.
 
 | Suite | Tests | Covers |
 |---|---|---|
 | AdminAuthTest | 10 | Sign-in, lockout after 5 failures, disabled accounts, idle timeout, sessions ended by a password change, open-redirect guard, POST-only logout, 403 without permission |
-| AdminCrudTest | 11 | Every admin screen loads; per-role access; lead workflow (status, assignment, notes, follow-ups, delete); Excel-safe CSV; page CMS changes the public page; blog posts, categories and the publish permission; settings validation and the encrypted SMTP password; user-management guards; profile password change; image upload validation and re-encoding; HTML sanitizer |
+| AdminCrudTest | 12 | Every admin screen loads (including Theme, Menus and the page builder); page builder saves sections, drops unknown types, unsafe links and scripts, hides switched-off sections, applies per-page fonts and colours, and a post without the builder flag cannot wipe a page; theme and menu changes reach the public site, bad CSS values are refused, theme reset; per-role access; lead workflow (status, assignment, notes, follow-ups, delete); Excel-safe CSV; page CMS changes the public page; blog posts, categories and the publish permission; settings validation and the encrypted SMTP password; user-management guards; profile password change; image upload validation and re-encoding; HTML sanitizer |
 | EnquiryTest | 15 | The three forms: validation, mobile normalisation, reference numbers, duplicates, form token, throttle, JSON body, CSRF, honeypot, email notification (sent and failed), no duplicate email, no-JS fallback, form rendering, click tracking |
 | SecurityTest | 6 | XSS in lead data and blog HTML, SQL injection strings, sign-in required, security headers and CSP nonce, upload folder rules |
 | SeoTest | 6 | Organization/WebSite/Service/Article structured data, sitemap contents, robots.txt, analytics loading only when IDs are set |
 | SchemaTest | 5 | Seeders, unique references, soft deletes, foreign-key behaviour, page status validation |
 | CodeIgniter examples | 5 | Framework sample tests |
+
+### Page builder, theme and menus (browser check)
+Signed in as a temporary super admin (deleted afterwards): opened the Home page editor, changed the banner title, added an FAQ section with one question, saved, and confirmed all of it on the public home page; then restored the original Home content. Theme and Menus screens load; section tools (show/hide, move, copy, delete) are visible on collapsed sections. All 8 public pages return 200 with no new errors in the log.
 
 ### Live chat and home page motion (tests/feature/ChatTest.php)
 Visitor start, send and poll; only the matching token reads a conversation; validation, honeypot and form token on start; admin inbox, reply and visitor receiving it; status change; Editor role refused (403); save chat as enquiry; home figures hidden until filled in; chat switched off from Settings.

@@ -42,9 +42,9 @@ class SecurityHeaders implements FilterInterface
             "default-src 'self'",
             // The development debug toolbar injects inline scripts; everywhere else only nonce-carrying ones run.
             "script-src 'self' " . (ENVIRONMENT === 'development' ? "'unsafe-inline' " : "'nonce-" . self::nonce() . "' ") . $google,
-            "style-src 'self' 'unsafe-inline'",
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", // Google Fonts chosen in Admin > Theme
             "img-src 'self' data: https:",
-            "font-src 'self'",
+            "font-src 'self' https://fonts.gstatic.com",
             "connect-src 'self' " . $google,
             'frame-src https://www.googletagmanager.com',
             "frame-ancestors 'self'",

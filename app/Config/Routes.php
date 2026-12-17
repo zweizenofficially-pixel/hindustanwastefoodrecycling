@@ -71,6 +71,10 @@ $routes->group('admin', ['filter' => 'adminauth', 'namespace' => 'App\Controller
 
     $routes->get('settings', 'Settings::index', ['filter' => 'can:settings.manage']);
     $routes->post('settings', 'Settings::update', ['filter' => 'can:settings.manage']);
+    $routes->get('theme', 'Theme::index', ['filter' => 'can:settings.manage']);
+    $routes->post('theme', 'Theme::update', ['filter' => 'can:settings.manage']);
+    $routes->get('menus', 'Menus::index', ['filter' => 'can:cms.edit']);
+    $routes->post('menus', 'Menus::update', ['filter' => 'can:cms.edit']);
 
     $routes->get('users', 'Users::index', ['filter' => 'can:users.manage']);
     $routes->get('users/new', 'Users::create', ['filter' => 'can:users.manage']);

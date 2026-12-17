@@ -1,6 +1,6 @@
 // Admin helpers: confirm destructive actions, and fill slugs from titles.
 document.addEventListener('submit', (e) => {
-  const msg = e.target.getAttribute('data-confirm');
+  const msg = (e.submitter && e.submitter.getAttribute('data-confirm-click')) || e.target.getAttribute('data-confirm');
   if (msg && !window.confirm(msg)) e.preventDefault();
 });
 
@@ -95,3 +95,111 @@ if (chatPanel) {
       .catch(() => { btn.disabled = false; errBox.textContent = 'Could not reach the server. Check the connection and try again.'; errBox.classList.remove('d-none'); });
   });
 }
+
+// Page builder, theme and menu editors: add, move, duplicate and remove rows; colour and image fields.
+(() => {
+  let seq = 0;
+  const uid = (p) => p + Date.now().toString(36) + (seq++).toString(36);
+  const fromTemplate = (tpl, token, id) => {
+    const box = document.createElement('div');
+    box.innerHTML = tpl.innerHTML.split(token).join(id);
+    return box.firstElementChild;
+  };
+
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('button');
+    if (!t) return;
+
+    if (t.matches('[data-add-section]')) {
+      const type = document.querySelector('[data-new-type]').value;
+      const el = fromTemplate(document.getElementById('tpl-' + type), '__S__', uid('n'));
+      document.querySelector('[data-sections]').append(el);
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if (t.matches('[data-add-item]')) {
+      const box = t.closest('.items-box');
+      const tpl = [...box.children].find((c) => c.matches('template[data-item-tpl]'));
+      box.querySelector(':scope > [data-items]').append(fromTemplate(tpl, '__I__', uid('i')));
+      return;
+    }
+    const row = t.closest('[data-row]');
+    if (!row) return;
+    if (t.matches('[data-move]')) {
+      e.preventDefault(); // buttons sit in <summary>: do not toggle the section
+      const sib = t.dataset.move === 'up' ? row.previousElementSibling : row.nextElementSibling;
+      if (sib && sib.matches('[data-row]')) (t.dataset.move === 'up' ? sib.before(row) : sib.after(row));
+      t.focus();
+    } else if (t.matches('[data-remove]')) {
+      e.preventDefault();
+      const what = row.classList.contains('sec-card') ? 'this section' : 'this item';
+      if (window.confirm('Remove ' + what + '? It is deleted when you save the page.')) row.remove();
+    } else if (t.matches('[data-duplicate]')) {
+      e.preventDefault();
+      const old = (row.querySelector('input[name$="[type]"]').name.match(/^sections\[([^\]]+)\]/) || [])[1];
+      const copy = row.cloneNode(true);
+      const fresh = uid('d');
+      copy.querySelectorAll('[name]').forEach((f) => { f.name = f.name.replace('sections[' + old + ']', 'sections[' + fresh + ']'); });
+      copy.querySelectorAll('template').forEach((tp) => { tp.innerHTML = tp.innerHTML.split('sections[' + old + ']').join('sections[' + fresh + ']'); });
+      // cloneNode does not copy typed values of selects
+      row.querySelectorAll('select').forEach((s, i) => { copy.querySelectorAll('select')[i].value = s.value; });
+      row.after(copy);
+    } else if (t.matches('[data-color-clear]')) {
+      t.parentElement.querySelector('[data-color-text]').value = '';
+    }
+  });
+
+  document.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.matches('[data-visible]')) t.closest('.sec-card').classList.toggle('is-hidden', !t.checked);
+    if (t.matches('[data-color-pick]')) t.parentElement.querySelector('[data-color-text]').value = t.value;
+    if (t.matches('[data-color-text]') && /^#[0-9a-f]{6}$/i.test(t.value)) t.parentElement.querySelector('[data-color-pick]').value = t.value;
+    if (t.matches('[data-image-select]')) {
+      const img = t.closest('.image-field').querySelector('[data-image-preview]');
+      img.src = t.value ? t.dataset.base + t.value : '';
+      img.classList.toggle('d-none', !t.value);
+    }
+    if (t.matches('[data-image-upload]') && t.files.length) {
+      const field = t.closest('.image-field');
+      const msg = field.querySelector('[data-upload-msg]');
+      const form = t.closest('form');
+      const csrf = form.querySelector('input[type=hidden][name^="csrf"]');
+      const body = new FormData();
+      body.append('images[]', t.files[0]);
+      body.append(csrf.name, csrf.value);
+      msg.textContent = 'Uploading…';
+      fetch(t.dataset.imageUpload, { method: 'POST', body, credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' } })
+        .then((r) => r.json())
+        .then((d) => {
+          if (d.csrf) document.querySelectorAll('input[name="' + csrf.name + '"]').forEach((i) => { i.value = d.csrf; });
+          if (!d.path) { msg.textContent = d.error || 'Upload failed.'; return; }
+          msg.textContent = '';
+          // Offer the new image in every picker on the page, and select it here.
+          document.querySelectorAll('[data-image-select]').forEach((s) => s.add(new Option(d.label, d.path), 1));
+          document.querySelectorAll('template').forEach((tp) => tp.content.querySelectorAll('[data-image-select]').forEach((s) => s.add(new Option(d.label, d.path), 1)));
+          const sel = field.querySelector('[data-image-select]');
+          sel.value = d.path;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+        })
+        .catch(() => { msg.textContent = 'Upload failed.'; })
+        .finally(() => { t.value = ''; });
+    }
+  });
+
+  // Keep the section header in step with its title field.
+  document.addEventListener('input', (e) => {
+    if (e.target.matches('.sec-card input[name$="][title]"]') && e.target.closest('.sec-body-admin > .row')) {
+      e.target.closest('.sec-card').querySelector('.sec-title').textContent = e.target.value;
+    }
+  });
+
+  // Warn before leaving with unsaved builder changes.
+  const form = document.querySelector('[data-builder]');
+  if (form) {
+    let dirty = false;
+    form.addEventListener('input', () => { dirty = true; });
+    form.addEventListener('click', (e) => { if (e.target.closest('[data-move],[data-remove],[data-add-section],[data-add-item],[data-duplicate]')) dirty = true; });
+    form.addEventListener('submit', () => { dirty = false; });
+    window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+  }
+})();

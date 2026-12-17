@@ -1,5 +1,5 @@
 <h1 class="mb-3"><?= e($title) ?></h1>
-<p class="text-muted">Edit each page's heading, intro paragraph, search engine title and description, and share image. Page sections and layout are part of the page templates.</p>
+<p class="text-muted">Open a page to edit its sections (add, reorder, hide or delete any block of text, images, cards, FAQs, galleries and calls to action), its search engine title and description, and its own fonts and colours. Site-wide fonts and colours are under <a href="<?= site_url('admin/theme') ?>">Theme</a>; header and footer links under <a href="<?= site_url('admin/menus') ?>">Menus &amp; header</a>.</p>
 <div class="table-responsive panel p-0">
   <table class="table table-admin table-hover align-middle">
     <thead><tr><th>Page</th><th>URL</th><th>SEO title</th><th>Status</th><th>Updated</th><th></th></tr></thead>

@@ -57,20 +57,33 @@ Visitors can open the chat button (above the WhatsApp button) on any public page
 - Settings > Live chat: switch the chat on or off and change the greeting.
 - Roles: Super Admin, Manager and Sales can answer chats (permission "Answer website live chats").
 
-## Home page figures
+## Pages (page builder)
 
-Settings > Home page figures holds up to four figures (a number and a label) that appear as an animated counter strip under the home page banner. Nothing appears until both fields of a figure are filled in. Enter only figures the business can stand behind (for example years in operation or kitchens served).
+Admin > Pages lists every public page. Open one to edit it in three tabs.
 
-## Pages
+**Page sections.** Each block is one section of the page, top to bottom. Click a section to open it and edit its text, images, buttons and links.
 
-Edit each of the 8 public pages:
+- **Add section** (bottom of the list) inserts a new block: banner, key figures, cards / tiles / steps, text with image or form, columns, contact cards, FAQ, image gallery, text block or call to action.
+- The **switch** hides a section without deleting it. **↑ ↓** reorder, **Copy** duplicates, **Delete** removes.
+- Lists inside a section (cards, FAQ questions, gallery images, figures) have **Add** and **Remove** buttons per row.
+- Images: pick one from the list or use **Upload new image**; it goes into the media library.
+- **Section design** (inside each section): background, text and heading colours, spacing, and an anchor name so links like `contact-us#request` jump to it.
+- In any text you can write `{service_areas}`, `{company}`, `{phone}` or `{email}` to show the value from Settings.
+- **Key figures** on the home page: add only figures the business can stand behind. Nothing shows until a figure has both a number and a label.
 
-- **Main heading (H1)** and **intro paragraph** shown at the top of the page. Leave them empty to keep the built-in text.
-- **SEO title** (about 50–60 characters) and **meta description** (about 140–160 characters) for Google.
-- **Share image** used when the page is shared on social media (upload it in the media library first).
-- **Status**: Draft hides the page (visitors get "page not found"). The home page is always published.
+**Page and SEO.** Page name, status (Draft hides the page; the home page is always published), SEO title (about 50–60 characters), meta description (about 140–160 characters) and share image.
 
-The page sections themselves (services, process steps, and so on) are part of the page templates. Ask your developer to change them.
+**Page design.** Fonts and colours for this page only. Leave a field empty to use the site-wide theme.
+
+Changes are live as soon as you press **Save page**. The browser warns you if you leave with unsaved changes.
+
+## Theme (fonts and colours)
+
+Admin > Theme sets the design for the whole website: font, weight, desktop and mobile size, and colour for body text, H1 to H6, the menu, top bar, eyebrow labels, buttons and footer; brand, header, banner, button and footer colours; and button corners. Leave a field on Default or empty to keep the original design. **Reset to original design** clears every theme setting.
+
+## Menus and header
+
+Admin > Menus & header edits the header logo and its height, the header menu links (text, link, open in new tab, order), the header button, the top bar (show or hide, and its text), the two footer link columns with their titles, and the footer bottom line. A link can be a page address (`about-us`), a section on a page (`food-waste-collection#request`) or a full web address.
 
 ## Media library
 

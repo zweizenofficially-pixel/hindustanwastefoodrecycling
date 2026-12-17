@@ -130,9 +130,15 @@ final class ChatTest extends CIUnitTestCase
     {
         $this->get('/')->assertDontSee('stats-band');
 
-        $this->db->table('website_settings')->where('key', 'home_stat_1_value')->update(['value' => '500+']);
-        $this->db->table('website_settings')->where('key', 'home_stat_1_label')->update(['value' => 'Test figure']);
-        service('settings')->flush();
+        // Figures now live in the home page's "stats" section (Admin > Pages > Home).
+        $sections = json_decode($this->db->table('website_pages')->where('slug', 'home')->get()->getRow()->sections_json, true);
+        foreach ($sections as &$s) {
+            if ($s['type'] === 'stats') {
+                $s['items'][0] = ['value' => '500+', 'label' => 'Test figure'];
+            }
+        }
+        unset($s);
+        $this->db->table('website_pages')->where('slug', 'home')->update(['sections_json' => json_encode($sections)]);
         cache()->clean();
 
         $home = $this->get('/');

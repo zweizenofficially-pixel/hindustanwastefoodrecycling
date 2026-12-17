@@ -30,7 +30,7 @@ $ogImage   = base_url($seo['image'] ?? setting('default_og_image', 'assets/image
   <meta property="og:url" content="<?= e($canonical) ?>">
   <meta property="og:image" content="<?= e($ogImage) ?>">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#14532D">
+  <meta name="theme-color" content="<?= e(setting('theme_c_primary', '#14532D')) ?>">
 
   <link rel="icon" href="<?= base_url('favicon.ico') ?>" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="<?= asset('assets/images/brand/icon-32.png') ?>">
@@ -41,6 +41,9 @@ $ogImage   = base_url($seo['image'] ?? setting('default_og_image', 'assets/image
   <link rel="preload" href="<?= base_url('assets/fonts/inter-latin-wght-normal.woff2') ?>" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="<?= asset('assets/vendor/bootstrap/bootstrap.min.css') ?>">
   <link rel="stylesheet" href="<?= asset('assets/css/app.css') ?>">
+  <?php $design ??= []; $fontsUrl = \App\Libraries\Theme::fontsUrl($design); $themeCss = \App\Libraries\Theme::css($design); ?>
+  <?php if ($fontsUrl): ?><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="<?= e($fontsUrl) ?>"><?php endif ?>
+  <?php if ($themeCss !== ''): ?><style id="theme-css"><?= $themeCss ?></style><?php endif ?>
   <?= $this->include('partials/schema_org') ?>
   <?= $this->include('partials/analytics_head') ?>
   <?= $this->renderSection('head') ?>

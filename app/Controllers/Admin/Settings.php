@@ -31,21 +31,13 @@ class Settings extends AdminController
         'smtp_pass'         => ['smtp', 'SMTP password', 'permit_empty|max_length[255]', 'Stored encrypted. Leave empty to keep the current password.'],
         'mail_from_email'   => ['smtp', 'Send from email', 'permit_empty|valid_email|max_length[190]', 'Usually the same as the SMTP username.'],
         'mail_from_name'    => ['smtp', 'Send from name', 'permit_empty|max_length[120]', ''],
-        'home_stat_1_value' => ['home', 'Figure 1: number', 'permit_empty|regex_match[/^\\d{1,9}(\\.\\d{1,2})?[+%]?$/]', 'Only confirmed facts. A number with an optional + or %, e.g. 500+. Leave empty to hide.'],
-        'home_stat_1_label' => ['home', 'Figure 1: label', 'permit_empty|max_length[60]', 'Example: Kitchens served. Figures appear on the home page only when both fields are filled.'],
-        'home_stat_2_value' => ['home', 'Figure 2: number', 'permit_empty|regex_match[/^\\d{1,9}(\\.\\d{1,2})?[+%]?$/]', ''],
-        'home_stat_2_label' => ['home', 'Figure 2: label', 'permit_empty|max_length[60]', ''],
-        'home_stat_3_value' => ['home', 'Figure 3: number', 'permit_empty|regex_match[/^\\d{1,9}(\\.\\d{1,2})?[+%]?$/]', ''],
-        'home_stat_3_label' => ['home', 'Figure 3: label', 'permit_empty|max_length[60]', ''],
-        'home_stat_4_value' => ['home', 'Figure 4: number', 'permit_empty|regex_match[/^\\d{1,9}(\\.\\d{1,2})?[+%]?$/]', ''],
-        'home_stat_4_label' => ['home', 'Figure 4: label', 'permit_empty|max_length[60]', ''],
         'chat_enabled'      => ['chat', 'Show live chat on the website', 'in_list[0,1]', ''],
         'chat_greeting'     => ['chat', 'Chat greeting', 'permit_empty|max_length[300]', 'First message visitors see in the chat window.'],
         'ga4_id'            => ['analytics', 'Google Analytics 4 ID', 'permit_empty|regex_match[/^G-[A-Z0-9]{4,20}$/]', 'Format G-XXXXXXXXXX'],
         'gtm_id'            => ['analytics', 'Google Tag Manager ID', 'permit_empty|regex_match[/^GTM-[A-Z0-9]{4,12}$/]', 'Format GTM-XXXXXXX'],
     ];
 
-    public const GROUPS = ['company' => 'Company', 'contact' => 'Contact and WhatsApp', 'social' => 'Social media', 'smtp' => 'Email (SMTP)', 'analytics' => 'Analytics', 'chat' => 'Live chat', 'home' => 'Home page figures'];
+    public const GROUPS = ['company' => 'Company', 'contact' => 'Contact and WhatsApp', 'social' => 'Social media', 'smtp' => 'Email (SMTP)', 'analytics' => 'Analytics', 'chat' => 'Live chat'];
 
     /** Yes/No settings shown as a select. */
     public const BOOLS = ['chat_enabled'];

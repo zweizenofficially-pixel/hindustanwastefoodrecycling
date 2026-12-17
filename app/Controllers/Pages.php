@@ -2,10 +2,11 @@
 
 namespace App\Controllers;
 
+use App\Libraries\Sections;
 use App\Models\PageModel;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
-/** Public marketing pages. SEO data comes from website_pages; page bodies are in app/Views/pages/{slug}.php. */
+/** Public marketing pages. SEO, sections and design overrides come from website_pages (edited in Admin > Pages). */
 class Pages extends BaseController
 {
     /** Slugs that have a page view; anything else is a 404. */
@@ -51,7 +52,12 @@ class Pages extends BaseController
             ]);
         }
 
-        return view('pages/' . str_replace('-', '_', $slug), ['page' => $page, 'seo' => $seo]);
+        return view('pages/sections', [
+            'page'     => $page,
+            'seo'      => $seo,
+            'sections' => Sections::decode($page['sections_json'] ?? null),
+            'design'   => json_decode((string) ($page['design_json'] ?? ''), true) ?: [],
+        ]);
     }
 
     public static function seo(array $page, string $path): array

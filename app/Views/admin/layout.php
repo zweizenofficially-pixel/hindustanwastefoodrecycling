@@ -6,6 +6,8 @@ $nav = [
     ['admin/leads', 'Enquiries', 'leads.view'],
     ['admin/chats', 'Live chat', 'chat.manage'],
     ['admin/pages', 'Pages', 'cms.edit'],
+    ['admin/menus', 'Menus & header', 'cms.edit'],
+    ['admin/theme', 'Theme (fonts & colours)', 'settings.manage'],
     ['admin/posts', 'Blog posts', 'blog.edit'],
     ['admin/categories', 'Blog categories', 'blog.edit'],
     ['admin/media', 'Media library', 'media.manage'],

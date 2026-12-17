@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
         $this->call('RolesPermissionsSeeder');
         $this->call('SettingsSeeder');
         $this->call('PagesSeeder');
+        $this->call('PageSectionsSeeder');
         $this->call('AdminSeeder');
         cache()->clean();
     }
