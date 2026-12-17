@@ -30,6 +30,14 @@ class Access
         return in_array($permission, self::permissions($adminId ?? (int) session('admin_id')), true);
     }
 
+    /** @return list<string> role names of the signed-in admin, for the admin header */
+    public static function roleNames(): array
+    {
+        return array_column(db_connect()->table('admin_role_assignments ara')->select('r.name')
+            ->join('roles r', 'r.id = ara.role_id')->where('ara.admin_id', (int) session('admin_id'))
+            ->get()->getResultArray(), 'name');
+    }
+
     /** Tests and role changes within one request. */
     public static function reset(): void
     {

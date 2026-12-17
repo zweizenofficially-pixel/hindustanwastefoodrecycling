@@ -3,14 +3,15 @@
 namespace App\Controllers\Admin;
 
 use App\Libraries\LeadTypes;
+use App\Libraries\Mailer;
 use App\Models\EnquiryFollowupModel;
 
-/** Lead KPIs across the three enquiry tables, recent enquiries and follow-up reminders. */
+/** Greeting, setup warnings, lead KPIs across the three enquiry tables, quick actions, recent enquiries and follow-up reminders. */
 class Dashboard extends AdminController
 {
     public function index()
     {
-        $counts = ['total' => 0, 'new' => 0, 'contacted' => 0, 'qualified' => 0, 'converted' => 0, 'last30' => 0];
+        $counts = ['total' => 0, 'new' => 0, 'contacted' => 0, 'qualified' => 0, 'converted' => 0, 'last30' => 0, 'today' => 0, 'week' => 0];
         $byType = [];
         $recent = [];
         $since  = date('Y-m-d H:i:s', strtotime('-30 days'));
@@ -26,6 +27,8 @@ class Dashboard extends AdminController
             }
             $byType[$type]     = array_sum(array_column($rows, 'n'));
             $counts['last30'] += LeadTypes::model($type)->where('created_at >=', $since)->countAllResults();
+            $counts['today']  += LeadTypes::model($type)->where('created_at >=', date('Y-m-d 00:00:00'))->countAllResults();
+            $counts['week']   += LeadTypes::model($type)->where('created_at >=', date('Y-m-d H:i:s', strtotime('-7 days')))->countAllResults();
 
             foreach (LeadTypes::model($type)->select('id, reference_no, status, created_at, ' . LeadTypes::NAME[$type] . ' AS display_name, mobile')
                 ->orderBy('created_at', 'DESC')->findAll(8) as $row) {
@@ -41,7 +44,43 @@ class Dashboard extends AdminController
             ->where('enquiry_followups.due_at <=', date('Y-m-d 23:59:59', strtotime('+7 days')))
             ->orderBy('enquiry_followups.due_at')->findAll(15);
 
+        // Setup gaps the owner should fix; each links to the screen that fixes it.
+        $warnings = [];
+        if ($this->can('settings.manage')) {
+            if (! Mailer::isConfigured()) {
+                $warnings[] = ['Email (SMTP) is not configured, so enquiry notification emails are not being sent.', 'Configure email', 'admin/settings#smtp'];
+            }
+            if (! setting('whatsapp_number') || ! setting('phone')) {
+                $warnings[] = ['Phone or WhatsApp number is missing, so call and WhatsApp buttons are hidden on the website.', 'Add contact details', 'admin/settings#contact'];
+            }
+            if (! setting('ga4_id') && ! setting('gtm_id')) {
+                $warnings[] = ['Google Analytics / Tag Manager is not set, so visits and leads are not being measured.', 'Add tracking IDs', 'admin/settings#analytics'];
+            }
+            if (! setting('address')) {
+                $warnings[] = ['The business address is empty, so it is left out of the footer, contact page and search listings.', 'Add address', 'admin/settings#contact'];
+            }
+        }
+
+        $actions = array_values(array_filter([
+            ['admin/leads?status=new', 'New enquiries', 'leads.view', 'mail'],
+            ['admin/chats', 'Live chat', 'chat.manage', 'chat'],
+            ['admin/pages', 'Edit pages', 'cms.edit', 'layout'],
+            ['admin/posts/new', 'Write a blog post', 'blog.edit', 'book'],
+            ['admin/media', 'Upload images', 'media.manage', 'image'],
+            ['admin/theme', 'Fonts & colours', 'settings.manage', 'palette'],
+            ['admin/settings', 'Settings', 'settings.manage', 'gear'],
+        ], fn ($a) => $this->can($a[2])));
+
+        $db = db_connect();
+
         return $this->render('dashboard', [
+            'warnings'  => $warnings,
+            'actions'   => $actions,
+            'totals'    => [
+                'Pages'      => $db->table('website_pages')->where('deleted_at', null)->countAllResults(),
+                'Blog posts' => $db->table('blog_posts')->where('deleted_at', null)->countAllResults(),
+                'Images'     => $db->table('media_library')->where('deleted_at', null)->countAllResults(),
+            ],
             'counts'    => $counts,
             'byType'    => $byType,
             'clicks'    => array_column(db_connect()->table('click_events')->select('type, COUNT(*) AS n')

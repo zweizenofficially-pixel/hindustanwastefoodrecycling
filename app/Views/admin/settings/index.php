@@ -3,7 +3,7 @@
 <p class="text-muted">These values appear across the website (header, footer, contact page, WhatsApp button). Leave a field empty rather than entering details you have not confirmed.</p>
 <form method="post" action="<?= site_url('admin/settings') ?>" autocomplete="off"><?= csrf_field() ?>
   <?php foreach (S::GROUPS as $group => $groupLabel): ?>
-    <fieldset class="panel mb-4">
+    <fieldset class="panel mb-4" id="<?= e($group) ?>">
       <legend class="h5"><?= e($groupLabel) ?></legend>
       <div class="row g-3">
         <?php foreach (S::FIELDS as $key => [$g, $label, , $help]): ?>

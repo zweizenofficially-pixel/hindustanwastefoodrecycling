@@ -23,7 +23,8 @@ class AdminAuth implements FilterInterface
     {
         $id = (int) session('admin_id');
         if ($id === 0) {
-            if (strtolower($request->getMethod()) === 'get') {
+            // Remember only real page visits, not background polls (e.g. the chat badge), as the after-login target.
+            if (strtolower($request->getMethod()) === 'get' && ! $request->isAJAX()) {
                 session()->set('admin_redirect', current_url());
             }
 
