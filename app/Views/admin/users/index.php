@@ -1,6 +1,6 @@
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="mb-0"><?= e($title) ?></h1>
-  <a class="btn btn-primary btn-sm" href="<?= site_url('admin/users/new') ?>">Add user</a>
+<div class="admin-page-head">
+  <div><h1><?= e($title) ?></h1><p class="text-muted mb-0">People who can sign in to this admin panel, and their roles.</p></div>
+  <div class="head-actions"><a class="btn btn-primary btn-sm" href="<?= site_url('admin/users/new') ?>">Add user</a></div>
 </div>
 <div class="table-responsive panel p-0">
   <table class="table table-admin table-hover align-middle">

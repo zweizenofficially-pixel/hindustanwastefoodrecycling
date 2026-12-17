@@ -59,11 +59,14 @@ Visitors can open the chat button (above the WhatsApp button) on any public page
 
 ## Pages (page builder)
 
-Admin > Pages lists every public page. Open one to edit it in three tabs.
+Admin > Pages lists every public page with its path, how many sections and filled-in fields it has, its status and when it was last changed. **View** opens the live page in a new tab; **Edit** opens the editor in three tabs. A row of section buttons at the top of the editor jumps straight to any section.
 
 **Page sections.** Each block is one section of the page, top to bottom. Click a section to open it and edit its text, images, buttons and links.
 
-- **Add section** (bottom of the list) inserts a new block: banner, key figures, cards / tiles / steps, text with image or form, columns, contact cards, FAQ, image gallery, text block or call to action.
+- **Add section** (bottom of the list) inserts a new block: banner, key figures, cards / tiles / steps, text with image or form, columns, contact cards, FAQ, image gallery, text block, call to action, **Social connect**, **Testimonials** or **Logo strip**.
+- **Social connect** shows the WhatsApp number and the social links from Settings > Contact & social. It stays hidden when none are set.
+- **Testimonials** starts empty and stays hidden until a quote has both the text and a name. Add only real quotes from customers who agreed to be quoted.
+- **Logo strip** shows client or partner logos with optional links. Use it only for organisations that agreed to be shown.
 - The **switch** hides a section without deleting it. **↑ ↓** reorder, **Copy** duplicates, **Delete** removes.
 - Lists inside a section (cards, FAQ questions, gallery images, figures) have **Add** and **Remove** buttons per row.
 - Images: pick one from the list or use **Upload new image**; it goes into the media library.
@@ -102,7 +105,15 @@ Admin > Menus & header edits the header logo and its height, the header menu lin
 
 ## Settings
 
-Values used across the website: company name, phone, WhatsApp number and prefilled message, public email, the address(es) that receive new enquiries, full address, service areas, social media links, SMTP email settings and Google Analytics / Tag Manager IDs.
+Settings has a tab list on the left; each tab has its own card and its own Save button, and saving one tab never touches the others.
+
+- **General**: company name, tagline, legal name.
+- **Contact & social**: phone, WhatsApp number and message, public email, address, service areas, social media links.
+- **SEO & tracking**: default share image, Google Analytics and Tag Manager IDs.
+- **Email (SMTP)**: the mail server used to send notifications.
+- **Notifications**: who receives new enquiries and security alerts.
+- **Live chat**: switch the website chat on or off and its texts.
+- **Security**: the firewall, automatic blocking and the admin IP list (see Security Center below).
 
 - Leave a field empty rather than entering details that are not confirmed. Empty fields are simply not shown on the website.
 - WhatsApp number: digits only with country code, for example `918100071725`.
@@ -134,3 +145,13 @@ Every sign-in, failed sign-in, enquiry change, export, page, post, media, settin
 ## My profile
 
 Change your name or password. Your current password is required. Changing the password signs you out on other devices.
+
+**Two-factor sign-in** (My profile > Two-factor sign-in, or the user menu): scan the QR code with an authenticator app (Google Authenticator, Microsoft Authenticator, Authy), type the 6-digit code, and save the 8 recovery codes somewhere safe. After that, signing in needs your password and a code from the app. Each recovery code works once if you lose your phone. Recommended for every super admin.
+
+## Security Center (super admin only)
+
+- **Overview**: attacks and blocks in the last 24 hours and 7 days, a 14-day chart, top attacking IPs and a posture checklist. **Run check** sends test attacks to your own site and confirms they are blocked.
+- **Attack log**: every blocked or logged request (SQL injection, script injection, scanners, failed sign-ins, spam form posts, rate-limit hits, bad uploads), filterable and exportable to CSV. Visitor data is shown as plain text and never run.
+- **Blocked IPs & rules**: IPs blocked automatically or by hand, with unblock and extend; allow rules (never blocked, still logged) and deny rules.
+- **Email log**: every notification email the site tried to send, with sent / failed / skipped (SMTP not set up) and the error. Email bodies are not stored.
+- **Settings > Security**: firewall on/off and mode (block, or monitor only), how many high-risk or total attacks within how many minutes trigger an automatic block, block lengths, the admin IP list, and how long the log is kept. The admin IP list cannot be saved unless it includes the IP you are using, so you cannot lock yourself out.

@@ -23,7 +23,27 @@ class Mailer
     }
 
     /** @param string|list<string> $to comma-separated string or list; invalid addresses are dropped */
+    /** Sends and records the attempt in email_log (Admin > Email log): recipients, subject, result, error; never the body. */
     public function send($to, string $subject, string $html, ?string $replyTo = null): bool
+    {
+        $ok = $this->deliver($to, $subject, $html, $replyTo);
+
+        try {
+            db_connect()->table('email_log')->insert([
+                'to_email'   => mb_substr(is_array($to) ? implode(', ', $to) : (string) $to, 0, 500),
+                'subject'    => mb_substr(str_replace(["\r", "\n"], ' ', $subject), 0, 255),
+                'status'     => $ok ? 'sent' : (self::isConfigured() ? 'failed' : 'skipped'),
+                'error'      => $ok ? null : mb_substr((string) $this->lastError, 0, 500),
+                'created_at' => date('Y-m-d H:i:s'),
+            ]);
+        } catch (Throwable $e) {
+            log_message('error', 'email_log insert failed: ' . $e->getMessage());
+        }
+
+        return $ok;
+    }
+
+    private function deliver($to, string $subject, string $html, ?string $replyTo): bool
     {
         $this->lastError = null;
         $list            = is_array($to) ? $to : explode(',', (string) $to);

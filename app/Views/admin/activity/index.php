@@ -1,4 +1,6 @@
-<h1 class="mb-3"><?= e($title) ?></h1>
+<div class="admin-page-head">
+  <div><h1><?= e($title) ?></h1><p class="text-muted mb-0">Who did what and when: sign-ins, enquiry changes, content, settings and users.</p></div>
+</div>
 <form class="panel row g-2 align-items-end mb-3" method="get">
   <div class="col-md-4"><label class="form-label small" for="action">Action</label>
     <select class="form-select form-select-sm" id="action" name="action"><option value="">All actions</option>

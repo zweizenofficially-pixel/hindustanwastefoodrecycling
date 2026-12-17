@@ -1,4 +1,6 @@
-<h1 class="mb-3"><?= e($title) ?></h1>
+<div class="admin-page-head">
+  <div><h1><?= e($title) ?></h1><p class="text-muted mb-0">Group Knowledge Centre posts by topic. Deleting a category keeps its posts.</p></div>
+</div>
 <div class="row g-4">
   <div class="col-xl-7">
     <?php if (! $categories): ?><div class="panel text-muted">No categories yet.</div><?php endif ?>

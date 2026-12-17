@@ -4,9 +4,9 @@ use App\Models\EnquiryModel;
 
 $query = static fn (array $extra = []) => http_build_query(array_filter(['type' => $type] + $extra + $filters, static fn ($v) => $v !== ''));
 ?>
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="mb-0"><?= e($title) ?></h1>
-  <?php if ($canExport): ?><a class="btn btn-outline-secondary btn-sm" href="<?= site_url('admin/leads/export?' . $query()) ?>">Export CSV</a><?php endif ?>
+<div class="admin-page-head">
+  <div><h1><?= e($title) ?></h1><p class="text-muted mb-0">Collection, industrial and contact enquiries from the website. Open one to change its status, assign it, add notes and set follow-ups.</p></div>
+  <?php if ($canExport): ?><div class="head-actions"><a class="btn btn-outline-secondary btn-sm" href="<?= site_url('admin/leads/export?' . $query()) ?>">Export CSV</a></div><?php endif ?>
 </div>
 <ul class="nav nav-tabs mb-3">
   <?php foreach (LeadTypes::LABELS as $key => $label): ?>

@@ -33,6 +33,7 @@ class Media extends AdminController
                 $done++;
             } catch (RuntimeException $e) {
                 $fails[] = $file->getClientName() . ': ' . $e->getMessage();
+                \App\Libraries\SecurityLog::record('upload', 'upload-rejected', 'low', 1, mb_substr($file->getClientName(), 0, 120) . ': ' . $e->getMessage(), 'body:upload', ['throttle' => 60]);
             }
         }
         if ($done === 0 && ! $fails) {

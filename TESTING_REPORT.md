@@ -6,7 +6,7 @@ Status on 15 Dec 2026, local environment (Windows, XAMPP: PHP 8.3.35, MariaDB 10
 
 Run with `vendor/bin/phpunit` (separate `hwfr_test` database, rebuilt by migrations and seeders).
 
-**Result: 65 tests, all passing** (last full run plus re-runs of ChatTest and AdminCrudTest after the final fixes, 17 December 2026). The only warning is that no code-coverage driver is installed, so coverage is not measured.
+**Result: 75 tests, all passing** (full run on 17 December 2026, then re-runs of AdminCrudTest, SecurityTest, SecurityCenterTest, ChatTest and EnquiryTest after the last firewall fix). The only warning is that no code-coverage driver is installed, so coverage is not measured.
 
 | Suite | Tests | Covers |
 |---|---|---|
@@ -14,6 +14,7 @@ Run with `vendor/bin/phpunit` (separate `hwfr_test` database, rebuilt by migrati
 | AdminCrudTest | 12 | Every admin screen loads (including Theme, Menus and the page builder); page builder saves sections, drops unknown types, unsafe links and scripts, hides switched-off sections, applies per-page fonts and colours, and a post without the builder flag cannot wipe a page; theme and menu changes reach the public site, bad CSS values are refused, theme reset; per-role access; lead workflow (status, assignment, notes, follow-ups, delete); Excel-safe CSV; page CMS changes the public page; blog posts, categories and the publish permission; settings validation and the encrypted SMTP password; user-management guards; profile password change; image upload validation and re-encoding; HTML sanitizer |
 | EnquiryTest | 15 | The three forms: validation, mobile normalisation, reference numbers, duplicates, form token, throttle, JSON body, CSRF, honeypot, email notification (sent and failed), no duplicate email, no-JS fallback, form rendering, click tracking |
 | SecurityTest | 6 | XSS in lead data and blog HTML, SQL injection strings, sign-in required, security headers and CSP nonce, upload folder rules |
+| SecurityCenterTest | 10 | Firewall rules (SQL and script injection, scanner paths, normal text passes), blocking and logging, monitor mode, automatic block after repeat attacks, unblock, manual block with the loopback guard, allow/deny rule validation, Excel-safe export, admin IP list lockout guard, two-factor sign-in with code and recovery code, enabling 2FA from the profile, failed sign-ins logged with masked email, testimonials hidden until filled in, social section from Settings |
 | SeoTest | 6 | Organization/WebSite/Service/Article structured data, sitemap contents, robots.txt, analytics loading only when IDs are set |
 | SchemaTest | 5 | Seeders, unique references, soft deletes, foreign-key behaviour, page status validation |
 | CodeIgniter examples | 5 | Framework sample tests |

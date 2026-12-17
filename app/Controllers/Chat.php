@@ -26,9 +26,11 @@ class Chat extends BaseController
         }
         $input = $this->request->getPost();
         if (($guard = FormGuard::check($this->request->getHeaderLine('X-Form-Token'))) !== null) {
+            \App\Libraries\SecurityLog::record('honeypot', 'form-token-invalid', 'low', 1, (string) $guard, 'header:X-Form-Token');
             return $this->json(['ok' => false, 'error' => $guard], 400);
         }
-        if (trim((string) ($input['website'] ?? '')) !== '') { // honeypot
+        if (trim((string) ($input['website'] ?? '')) !== '') {
+            \App\Libraries\SecurityLog::record('honeypot', 'honeypot-filled', 'medium', 3, 'Hidden form field filled in (bot)', 'body:website'); // honeypot
             return $this->json(['ok' => false, 'error' => 'Your message could not be sent. Please call or WhatsApp us instead.'], 400);
         }
 

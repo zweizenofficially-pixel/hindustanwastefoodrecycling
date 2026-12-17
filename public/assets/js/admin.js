@@ -203,3 +203,33 @@ if (chatPanel) {
     window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
   }
 })();
+
+// Page editor: one pill per section at the top; clicking opens and scrolls to that section.
+(() => {
+  const nav = document.querySelector('[data-sec-pills]');
+  const list = document.querySelector('[data-sections]');
+  if (!nav || !list) return;
+  const label = (card) => {
+    const t = card.querySelector('.sec-title');
+    return (t && t.textContent.trim()) || card.querySelector('.sec-type').textContent.trim();
+  };
+  const build = () => {
+    nav.replaceChildren(...[...list.querySelectorAll(':scope > .sec-card')].map((card) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label(card);
+      b.classList.toggle('is-hidden', card.classList.contains('is-hidden'));
+      b.addEventListener('click', () => {
+        const d = card.querySelector('.sec-details');
+        if (d) d.open = true;
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        card.classList.add('flash');
+        setTimeout(() => card.classList.remove('flash'), 1200);
+      });
+      return b;
+    }));
+  };
+  build();
+  new MutationObserver(build).observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  list.addEventListener('input', (e) => { if (e.target.name && /^sections\[[^\]]+\]\[title\]$/.test(e.target.name)) { const c = e.target.closest('.sec-card'); const t = c && c.querySelector('.sec-title'); if (t) { t.textContent = e.target.value; build(); } } });
+})();

@@ -39,6 +39,7 @@ class Filters extends BaseFilters
         'can'           => \App\Filters\Permission::class,
         'throttle'      => \App\Filters\Throttle::class,
         'securityheaders' => \App\Filters\SecurityHeaders::class,
+        'securityshield'  => \App\Filters\SecurityShield::class,
     ];
 
     /**
@@ -57,6 +58,7 @@ class Filters extends BaseFilters
     public array $required = [
         'before' => [
             'forcehttps', // Force Global Secure Requests
+            'securityshield', // Firewall: IP blocks, attack detection (also on 404s)
             'pagecache',  // Web Page Caching
         ],
         'after' => [

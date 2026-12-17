@@ -1,4 +1,6 @@
-<h1 class="mb-3"><?= e($title) ?></h1>
+<div class="admin-page-head">
+  <div><h1><?= e($title) ?></h1><p class="text-muted mb-0">Images for pages, sections and blog posts. Copy an image's path into any image field.</p></div>
+</div>
 <form class="panel mb-4" method="post" action="<?= site_url('admin/media') ?>" enctype="multipart/form-data"><?= csrf_field() ?>
   <div class="row g-3 align-items-end">
     <div class="col-md-5"><label class="form-label" for="images">Images (JPG, PNG or WebP, up to 5 MB each)</label><input class="form-control" type="file" id="images" name="images[]" accept=".jpg,.jpeg,.png,.webp" multiple required></div>

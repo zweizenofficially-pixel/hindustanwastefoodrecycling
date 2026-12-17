@@ -64,6 +64,17 @@ Phase 9 review of the CodeIgniter 4 application (local copy, 15 Dec 2026). Every
 - Only `public/` is web-exposed; `app/`, `system/`, `writable/` and `.env` sit outside the document root (see DEPLOYMENT_GUIDE.md).
 - `robots.txt` blocks all crawling outside production, so staging copies are not indexed.
 
+### 9. Firewall, attack log and automatic blocking (added 17 December 2026)
+- `SecurityShield` runs before every request: blocked IPs and deny rules get a 403 page; the optional admin IP list limits `/admin`; `Waf` rules check the path, query string and form fields for SQL injection, script injection, path traversal, remote file inclusion, command injection and known scanner paths (`wp-login.php`, `.env`, `.git` and similar).
+- Every hit is stored in `security_events` with the matched excerpt clipped to 500 bytes and shown escaped. Failed sign-ins, CSRF failures, rate-limit hits, spam form posts and rejected uploads are logged too. Emails in the log are masked.
+- An IP is blocked automatically after the configured number of high-risk or total events within the window; repeat offenders get the longer block. Loopback and admin IPs used in the last 30 days are never auto-blocked. Alerts go to the security email list after the response is sent.
+- Monitor mode logs without blocking, for checking false positives on a new rule.
+- If the firewall itself errors it fails open and logs the error, so a bug cannot take the site down.
+
+### 10. Two-factor sign-in
+- TOTP (RFC 6238) with the secret encrypted by the CodeIgniter Encrypter, a used-step check so a code cannot be replayed, 5 code attempts per 15 minutes, and 8 one-time recovery codes stored as hashes.
+- The password step ends in a short-lived pending state (5 minutes); the session id is regenerated before and after the code step.
+
 ## Not done, or accepted risks
 
 | Item | Notes |

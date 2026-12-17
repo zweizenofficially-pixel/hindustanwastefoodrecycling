@@ -1,5 +1,5 @@
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="mb-0"><?= e($title) ?></h1>
+<div class="admin-page-head">
+  <div><h1 class="mb-0"><?= e($title) ?></h1><p class="text-muted mb-0">Conversations from the chat window on the website. Reply here; the visitor sees it straight away.</p></div>
   <span class="small text-muted" data-chat-inbox-refresh>Updates automatically</span>
 </div>
 <ul class="nav nav-tabs mb-3">

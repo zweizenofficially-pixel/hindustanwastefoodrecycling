@@ -6,10 +6,9 @@ $v    = static fn (string $f) => old($f, $page[$f] ?? '');
 $url  = site_url($page['slug'] === 'home' ? '' : $page['slug']);
 $font = array_map(static fn ($f) => $f[0], Theme::FONTS);
 ?>
-<p class="mb-2"><a href="<?= site_url('admin/pages') ?>">← Pages</a></p>
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="mb-0"><?= e($title) ?></h1>
-  <a class="btn btn-sm btn-outline-secondary" href="<?= $url ?>" target="_blank" rel="noopener">View page ↗</a>
+<div class="admin-page-head">
+  <div><h1><?= e($title) ?></h1><p class="text-muted mb-0">Sections, search engine details and this page's own fonts and colours.</p></div>
+  <div class="head-actions"><a class="btn btn-outline-secondary btn-sm" href="<?= site_url('admin/pages') ?>">← Pages</a> <a class="btn btn-sm btn-outline-secondary" href="<?= $url ?>" target="_blank" rel="noopener">View page ↗</a></div>
 </div>
 <form method="post" action="<?= site_url('admin/pages/' . $page['id']) ?>" id="page-form" data-builder><?= csrf_field() ?>
   <datalist id="page-links">
@@ -26,6 +25,7 @@ $font = array_map(static fn ($f) => $f[0], Theme::FONTS);
     <div class="tab-pane fade show active" id="tab-sections" role="tabpanel">
       <p class="small text-muted">Each block below is one section of the page, top to bottom. Click a section to edit its text, images and links. Use the switch to hide a section without deleting it, the arrows to reorder, and <em>Add section</em> to insert a new one. In any text you can write <code>{service_areas}</code>, <code>{company}</code>, <code>{phone}</code> or <code>{email}</code> to show the value from Settings.</p>
       <input type="hidden" name="builder" value="1">
+      <nav class="sec-pills" data-sec-pills aria-label="Jump to a section"></nav>
       <div id="sections" data-sections>
         <?php foreach ($sections as $i => $s): ?>
           <?php if (isset(Sections::types()[$s['type'] ?? ''])): ?><?= bf_section('s' . $i, $s, $ctx) ?><?php endif ?>
@@ -68,5 +68,5 @@ $font = array_map(static fn ($f) => $f[0], Theme::FONTS);
       </div>
     </div>
   </div>
-  <div class="save-bar"><button class="btn btn-primary" type="submit">Save page</button> <span class="small text-muted ms-2">Changes go live as soon as you save.</span></div>
+  <div class="save-bar save-bar-full"><button class="btn btn-primary btn-lg" type="submit">✓ Save page</button><span class="small text-muted">Changes go live as soon as you save.</span></div>
 </form>

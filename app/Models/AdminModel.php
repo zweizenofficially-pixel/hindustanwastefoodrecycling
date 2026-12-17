@@ -10,7 +10,7 @@ class AdminModel extends Model
     protected $returnType     = 'array';
     protected $useTimestamps  = true;
     protected $useSoftDeletes = true;
-    protected $allowedFields  = ['name', 'email', 'password_hash', 'status', 'last_login_at', 'last_login_ip', 'failed_logins', 'locked_until', 'password_changed_at'];
+    protected $allowedFields  = ['name', 'email', 'password_hash', 'status', 'last_login_at', 'last_login_ip', 'failed_logins', 'locked_until', 'password_changed_at', 'totp_secret', 'totp_enabled', 'recovery_codes', 'totp_last_step'];
 
     protected $validationRules = [
         'id'     => 'permit_empty|is_natural_no_zero',

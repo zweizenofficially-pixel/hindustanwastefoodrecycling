@@ -3,8 +3,10 @@ $v      = static fn (string $f) => old($f, $post[$f] ?? '');
 $action = $post['id'] ? site_url('admin/posts/' . $post['id']) : site_url('admin/posts');
 $date   = $v('published_at') ? date('Y-m-d\TH:i', strtotime($v('published_at'))) : '';
 ?>
-<p class="mb-2"><a href="<?= site_url('admin/posts') ?>">← Blog posts</a></p>
-<h1 class="mb-4"><?= e($title) ?></h1>
+<div class="admin-page-head">
+  <div><h1><?= e($title) ?></h1><p class="text-muted mb-0">Write the article, choose its category and image, and set its search engine title and description.</p></div>
+  <div class="head-actions"><a class="btn btn-outline-secondary btn-sm" href="<?= site_url('admin/posts') ?>">← Blog posts</a></div>
+</div>
 <form method="post" action="<?= $action ?>"><?= csrf_field() ?>
   <div class="row g-4">
     <div class="col-xl-8">

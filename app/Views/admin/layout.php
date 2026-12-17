@@ -22,6 +22,12 @@ $groups = [
         ['admin/roles', 'Roles', 'users.manage', 'shield'],
         ['admin/activity', 'Activity log', 'activity.view', 'history'],
     ]],
+    ['Security', [
+        ['admin/security', 'Security Center', 'security.manage', 'shield'],
+        ['admin/security/events', 'Attack log', 'security.manage', 'list'],
+        ['admin/security/bans', 'Blocked IPs & rules', 'security.manage', 'shield'],
+        ['admin/security/emails', 'Email log', 'security.manage', 'mail'],
+    ]],
 ];
 $path = trim(uri_string(), '/');
 // Menu badges: new enquiries and unread chat messages (the chat badge is refreshed by admin.js).
@@ -70,7 +76,7 @@ $initials = strtoupper(implode('', array_map(static fn ($w) => mb_substr($w, 0, 
         <?php if ($glabel !== ''): ?><div class="admin-nav-group"><?= e($glabel) ?></div><?php endif ?>
         <ul class="nav flex-column">
           <?php foreach ($links as [$url, $label, $perm, $icon]): ?>
-            <?php $active = $url === 'admin' ? $path === 'admin' : ($path === $url || str_starts_with($path, $url . '/')); ?>
+            <?php $active = in_array($url, ['admin', 'admin/security'], true) ? $path === $url : ($path === $url || str_starts_with($path, $url . '/')); ?>
             <li class="nav-item"><a class="nav-link<?= $active ? ' active' : '' ?>" href="<?= site_url($url) ?>"<?= $active ? ' aria-current="page"' : '' ?>><?= admin_icon($icon) ?><span><?= e($label) ?></span><?php if (isset($badges[$url])): ?> <span class="badge rounded-pill text-bg-danger nav-badge<?= $badges[$url] ? '' : ' d-none' ?>"<?= $url === 'admin/chats' ? ' data-chat-badge="' . site_url('admin/chats/unread') . '"' : '' ?> title="<?= $url === 'admin/chats' ? 'Unread chat messages' : 'New enquiries' ?>"><?= (int) $badges[$url] ?></span><?php endif ?></a></li>
           <?php endforeach ?>
         </ul>
@@ -98,6 +104,7 @@ $initials = strtoupper(implode('', array_map(static fn ($w) => mb_substr($w, 0, 
           </button>
           <ul class="dropdown-menu dropdown-menu-end shadow-sm">
             <li><a class="dropdown-item" href="<?= site_url('admin/profile') ?>"><?= admin_icon('user') ?> My profile</a></li>
+            <li><a class="dropdown-item" href="<?= site_url('admin/profile/2fa') ?>"><?= admin_icon('shield') ?> Two-factor sign-in</a></li>
             <li><a class="dropdown-item" href="<?= base_url() ?>" target="_blank" rel="noopener"><?= admin_icon('external') ?> View website</a></li>
             <li><hr class="dropdown-divider"></li>
             <li><form method="post" action="<?= site_url('admin/logout') ?>" class="m-0"><?= csrf_field() ?><button class="dropdown-item text-danger" type="submit"><?= admin_icon('logout') ?> Sign out</button></form></li>
@@ -106,7 +113,7 @@ $initials = strtoupper(implode('', array_map(static fn ($w) => mb_substr($w, 0, 
       </div>
     </header>
   <main class="admin-main">
-    <?php foreach (['error' => 'danger', 'success' => 'success'] as $key => $class): ?>
+    <?php foreach (['error' => 'danger', 'warning' => 'warning', 'success' => 'success'] as $key => $class): ?>
       <?php if ($msg = session()->getFlashdata($key)): ?><div class="alert alert-<?= $class ?>" role="alert"><?= e($msg) ?></div><?php endif ?>
     <?php endforeach ?>
     <?php if ($errors = session()->getFlashdata('errors')): ?>

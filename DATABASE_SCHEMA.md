@@ -104,6 +104,20 @@ Three separate tables, as the brief requires, each with a common block:
 
 **click_events** (for the brief's WhatsApp, phone and email click tracking): `type ENUM('whatsapp','phone','email')`, `page VARCHAR(190)`, `created_at`. No personal data.
 
+## Security (migration 2026-12-17-100002)
+
+**security_events**: `ip VARCHAR(45)`, `category`, `rule`, `severity` (low|medium|high|critical), `score`, `action` (blocked|logged), `method`, `uri`, `location`, `payload_excerpt` (max 500 bytes, emails masked), `user_agent`, `admin_id` NULL, `created_at`. Indexed on (ip, created_at), (category, created_at), created_at. Purged after `log_retention_days`.
+
+**blocked_ips**: `ip` UNIQUE, `reason`, `source` (auto|manual), `blocked_until` NULL = permanent, `hits`, `created_by` NULL, timestamps.
+
+**security_ip_rules**: `ip_or_cidr`, `type` (allow|deny), `note`, `created_by`, timestamps.
+
+**email_log**: `to_email`, `subject`, `status` (sent|failed|skipped), `error`, `created_at`. No message bodies.
+
+**admins** gains `totp_secret` (encrypted), `totp_enabled`, `recovery_codes` (JSON of hashes), `totp_last_step`, and `password_changed_at` if missing.
+
+The `security.manage` permission is added and given to Super admin only. Settings group `security` holds the firewall and blocking options.
+
 ## Seeders (configuration only)
 
 `php spark db:seed DatabaseSeeder`. Safe to re-run, because existing rows are kept.

@@ -1,5 +1,6 @@
-<h1 class="mb-3"><?= e($title) ?></h1>
-<p class="text-muted">Tick what each role may do. Users get the combined permissions of all their roles. The Super Admin role always has everything.</p>
+<div class="admin-page-head">
+  <div><h1><?= e($title) ?></h1><p class="text-muted mb-0">Tick what each role may do. Users get the combined permissions of all their roles. The Super Admin role always has everything.</p></div>
+</div>
 <div class="row g-4">
   <?php foreach ($roles as $r): ?>
     <?php $locked = $r['slug'] === 'super-admin'; ?>

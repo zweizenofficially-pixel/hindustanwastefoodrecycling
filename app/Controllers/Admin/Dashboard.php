@@ -48,16 +48,16 @@ class Dashboard extends AdminController
         $warnings = [];
         if ($this->can('settings.manage')) {
             if (! Mailer::isConfigured()) {
-                $warnings[] = ['Email (SMTP) is not configured, so enquiry notification emails are not being sent.', 'Configure email', 'admin/settings#smtp'];
+                $warnings[] = ['Email (SMTP) is not configured, so enquiry notification emails are not being sent.', 'Configure email', 'admin/settings/smtp'];
             }
             if (! setting('whatsapp_number') || ! setting('phone')) {
-                $warnings[] = ['Phone or WhatsApp number is missing, so call and WhatsApp buttons are hidden on the website.', 'Add contact details', 'admin/settings#contact'];
+                $warnings[] = ['Phone or WhatsApp number is missing, so call and WhatsApp buttons are hidden on the website.', 'Add contact details', 'admin/settings/contact'];
             }
             if (! setting('ga4_id') && ! setting('gtm_id')) {
-                $warnings[] = ['Google Analytics / Tag Manager is not set, so visits and leads are not being measured.', 'Add tracking IDs', 'admin/settings#analytics'];
+                $warnings[] = ['Google Analytics / Tag Manager is not set, so visits and leads are not being measured.', 'Add tracking IDs', 'admin/settings/seo'];
             }
             if (! setting('address')) {
-                $warnings[] = ['The business address is empty, so it is left out of the footer, contact page and search listings.', 'Add address', 'admin/settings#contact'];
+                $warnings[] = ['The business address is empty, so it is left out of the footer, contact page and search listings.', 'Add address', 'admin/settings/contact'];
             }
         }
 

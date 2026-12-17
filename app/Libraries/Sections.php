@@ -128,6 +128,29 @@ class Sections
                     'caption' => ['type' => 'text', 'label' => 'Caption'],
                 ]],
             ]],
+            'social' => ['label' => 'Social connect', 'description' => 'Follow-us links to your social pages and WhatsApp, taken from Settings > Contact & social.', 'fields' => $heading + [
+                'center'   => ['type' => 'toggle', 'label' => 'Centre the heading', 'default' => '1'],
+                'style'    => ['type' => 'select', 'label' => 'Style', 'options' => ['cards' => 'Cards with names', 'icons' => 'Round icons only'], 'default' => 'cards'],
+                'whatsapp' => ['type' => 'toggle', 'label' => 'Include WhatsApp', 'default' => '1'],
+            ]],
+            'testimonials' => ['label' => 'Testimonials', 'description' => 'Quotes from real customers. Add only genuine quotes you have permission to publish; the section stays hidden until it has one.', 'fields' => $heading + [
+                'center' => ['type' => 'toggle', 'label' => 'Centre the heading', 'default' => '1'],
+                'items'  => ['type' => 'items', 'label' => 'Testimonials', 'fields' => [
+                    'quote'        => ['type' => 'textarea', 'label' => 'Quote (their exact words)'],
+                    'name'         => ['type' => 'text', 'label' => 'Name'],
+                    'role'         => ['type' => 'text', 'label' => 'Role (e.g. Kitchen manager)'],
+                    'organization' => ['type' => 'text', 'label' => 'Organisation'],
+                    'photo'        => ['type' => 'image', 'label' => 'Photo or logo (optional)'],
+                ]],
+            ]],
+            'logos' => ['label' => 'Logo strip', 'description' => 'Logos of clients, partners or memberships. Add only organisations you really work with.', 'fields' => $heading + [
+                'center' => ['type' => 'toggle', 'label' => 'Centre the heading', 'default' => '1'],
+                'items'  => ['type' => 'items', 'label' => 'Logos', 'fields' => [
+                    'image' => ['type' => 'image', 'label' => 'Logo'],
+                    'name'  => ['type' => 'text', 'label' => 'Organisation name (alt text)'],
+                    'link'  => ['type' => 'url', 'label' => 'Link (optional)'],
+                ]],
+            ]],
             'rich_text' => ['label' => 'Free text', 'description' => 'Heading and formatted text.', 'fields' => [
                 'eyebrow' => ['type' => 'text', 'label' => 'Small label above heading'],
                 'title'   => ['type' => 'text', 'label' => 'Heading (H2)'],

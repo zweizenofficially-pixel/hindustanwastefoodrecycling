@@ -20,6 +20,7 @@ class Throttle implements FilterInterface
             return null;
         }
         log_message('notice', 'Rate limit reached for {ip} on {path}', ['ip' => $request->getIPAddress(), 'path' => $request->getUri()->getPath()]);
+        \App\Libraries\SecurityLog::record('ratelimit', 'rate-limit', 'medium', 3, $max . ' requests per ' . $seconds . ' s exceeded', 'uri', ['action' => 'blocked', 'status' => 429, 'throttle' => 300]);
         $msg      = 'Too many requests. Please wait a few minutes and try again.';
         $response = service('response')->setStatusCode(429)->setHeader('Retry-After', (string) $seconds);
 

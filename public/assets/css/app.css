@@ -496,3 +496,20 @@ h3, .h3 { font-size: clamp(1.2rem, 1.8vw, 1.45rem); }
 .faq-list { max-width: 52rem; }
 .faq-list .accordion-button { font: 650 1.05rem var(--hw-font-head); color: var(--hw-forest); }
 .faq-list .accordion-button:not(.collapsed) { background: var(--hw-leaf-100); box-shadow: none; }
+
+/* Page builder: social connect, testimonials, logo strip */
+.social-connect { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0; }
+.social-connect a { display: flex; align-items: center; gap: .75rem; text-decoration: none; color: var(--hw-charcoal); font-weight: 600; transition: transform .2s, box-shadow .2s, border-color .2s; }
+.social-connect .icon-wrap { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--hw-leaf-100); color: var(--hw-forest); }
+.social-connect .icon { width: 22px; height: 22px; }
+.social-cards a { padding: .75rem 1.25rem .75rem .75rem; border-radius: 999px; background: #fff; border: 1px solid var(--hw-line); }
+.social-connect a:hover, .social-connect a:focus-visible { transform: translateY(-2px); border-color: var(--hw-eco); box-shadow: 0 8px 20px rgba(20, 83, 45, .12); }
+.social-icons .icon-wrap { width: 56px; height: 56px; }
+.testimonial { padding: 1.75rem; border-radius: var(--hw-radius); background: #fff; border: 1px solid var(--hw-line); display: flex; flex-direction: column; justify-content: space-between; }
+.testimonial blockquote { position: relative; padding-top: 1.75rem; font-size: 1.02rem; }
+.testimonial blockquote::before { content: "\201C"; position: absolute; top: -.6rem; left: 0; font-size: 3.2rem; line-height: 1; color: var(--hw-eco); font-family: Georgia, serif; }
+.testimonial-photo { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+.logo-strip { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2rem 3rem; margin: 0; }
+.logo-strip img { max-height: 56px; max-width: 160px; width: auto; filter: grayscale(1); opacity: .75; transition: filter .2s, opacity .2s; }
+.logo-strip a:hover img, .logo-strip a:focus-visible img { filter: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .social-connect a { transition: none; } .social-connect a:hover { transform: none; } }

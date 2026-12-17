@@ -1,6 +1,6 @@
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="mb-0"><?= e($title) ?></h1>
-  <a class="btn btn-primary btn-sm" href="<?= site_url('admin/posts/new') ?>">New post</a>
+<div class="admin-page-head">
+  <div><h1><?= e($title) ?></h1><p class="text-muted mb-0">Articles for the Knowledge Centre. Drafts stay hidden until you publish them.</p></div>
+  <div class="head-actions"><a class="btn btn-primary btn-sm" href="<?= site_url('admin/posts/new') ?>">New post</a></div>
 </div>
 <ul class="nav nav-pills mb-3 small">
   <?php foreach (['' => 'All', 'published' => 'Published', 'draft' => 'Drafts', 'unpublished' => 'Unpublished'] as $k => $l): ?>

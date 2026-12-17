@@ -23,11 +23,14 @@ class Enquiries extends BaseController
 
         $guard = FormGuard::check($this->request->getHeaderLine('X-Form-Token') ?: (string) ($input['form_token'] ?? ''));
         if ($guard !== null) {
+            \App\Libraries\SecurityLog::record('honeypot', 'form-token-invalid', 'low', 1, (string) $guard, 'header:X-Form-Token');
+
             return $this->reply(['ok' => false, 'error' => $guard, 'refresh' => true], 400);
         }
 
         // Honeypot: the hidden "website" field is empty for people and filled by most bots. Nothing is saved.
         if (trim((string) ($input['website'] ?? '')) !== '') {
+            \App\Libraries\SecurityLog::record('honeypot', 'honeypot-filled', 'medium', 3, 'Hidden form field filled in (bot)', 'body:website');
             log_message('info', 'Enquiry honeypot filled ({type}) from {ip}', ['type' => $type, 'ip' => $this->request->getIPAddress()]);
 
             return $this->reply(['ok' => false, 'error' => 'Your request could not be sent. Please call or WhatsApp us instead.'], 400);

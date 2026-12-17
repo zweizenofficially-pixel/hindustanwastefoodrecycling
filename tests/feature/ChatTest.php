@@ -65,7 +65,10 @@ final class ChatTest extends CIUnitTestCase
         $this->assertSame('Do you collect from hotels?', $chat['messages'][0]['body']);
         $this->seeInDatabase('chat_conversations', ['visitor_mobile' => '9830011111', 'unread_admin' => 1, 'token_hash' => hash('sha256', $chat['token'])]);
 
-        $send = $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest', 'X-Chat-Token' => $chat['token']])->post('chat/send', ['body' => '<script>alert(1)</script> 40 kg']);
+        // The firewall refuses script injection before it reaches the chat.
+        $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest', 'X-Chat-Token' => $chat['token']])->post('chat/send', ['body' => '<script>alert(1)</script> 40 kg'])->assertStatus(403);
+        $this->db->table('blocked_ips')->emptyTable();
+        $send = $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest', 'X-Chat-Token' => $chat['token']])->post('chat/send', ['body' => '<b>About</b> 40 kg']);
         $send->assertStatus(200);
         $this->seeInDatabase('chat_conversations', ['visitor_mobile' => '9830011111', 'unread_admin' => 2]);
 

@@ -26,6 +26,8 @@ $routes->get('chat/messages', 'Chat::messages', ['filter' => 'throttle:400,600']
 // Admin. adminsession runs on admin/* from Config\Filters; adminauth guards everything but sign-in.
 $routes->get('admin/login', 'Admin\Auth::login');
 $routes->post('admin/login', 'Admin\Auth::attempt', ['filter' => 'throttle:20,900']);
+$routes->get('admin/login/2fa', 'Admin\Auth::twoFactor');
+$routes->post('admin/login/2fa', 'Admin\Auth::verifyTwoFactor', ['filter' => 'throttle:20,900']);
 $routes->group('admin', ['filter' => 'adminauth', 'namespace' => 'App\Controllers\Admin'], static function ($routes) {
     $routes->post('logout', 'Auth::logout');
     $routes->get('/', 'Dashboard::index', ['filter' => 'can:dashboard.view']);
@@ -71,6 +73,8 @@ $routes->group('admin', ['filter' => 'adminauth', 'namespace' => 'App\Controller
 
     $routes->get('settings', 'Settings::index', ['filter' => 'can:settings.manage']);
     $routes->post('settings', 'Settings::update', ['filter' => 'can:settings.manage']);
+    $routes->get('settings/(:segment)', 'Settings::index/$1', ['filter' => 'can:settings.manage']);
+    $routes->post('settings/(:segment)', 'Settings::update/$1', ['filter' => 'can:settings.manage']);
     $routes->get('theme', 'Theme::index', ['filter' => 'can:settings.manage']);
     $routes->post('theme', 'Theme::update', ['filter' => 'can:settings.manage']);
     $routes->get('menus', 'Menus::index', ['filter' => 'can:cms.edit']);
@@ -88,4 +92,25 @@ $routes->group('admin', ['filter' => 'adminauth', 'namespace' => 'App\Controller
     $routes->get('activity', 'Activity::index', ['filter' => 'can:activity.view']);
     $routes->get('profile', 'Profile::index');
     $routes->post('profile', 'Profile::update');
+    $routes->get('profile/2fa', 'Profile::twoFactor');
+    $routes->post('profile/2fa/start', 'Profile::twoFactorStart');
+    $routes->post('profile/2fa/enable', 'Profile::twoFactorEnable');
+    $routes->post('profile/2fa/disable', 'Profile::twoFactorDisable');
+    $routes->post('profile/2fa/recovery', 'Profile::twoFactorRecovery');
+
+    $routes->group('security', ['filter' => 'can:security.manage'], static function ($routes) {
+        $routes->get('/', 'Security::index');
+        $routes->post('check', 'Security::runCheck');
+        $routes->post('purge', 'Security::purge');
+        $routes->get('events', 'Security::events');
+        $routes->get('events/export', 'Security::export');
+        $routes->get('events/(:num)', 'Security::event/$1');
+        $routes->get('bans', 'Security::bans');
+        $routes->post('bans', 'Security::ban');
+        $routes->post('bans/(:num)/unban', 'Security::unban/$1');
+        $routes->post('bans/(:num)/extend', 'Security::extend/$1');
+        $routes->post('rules', 'Security::addRule');
+        $routes->post('rules/(:num)/delete', 'Security::deleteRule/$1');
+        $routes->get('emails', 'Security::emails');
+    });
 });

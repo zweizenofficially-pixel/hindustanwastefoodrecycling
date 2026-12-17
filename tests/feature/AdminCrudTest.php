@@ -70,7 +70,9 @@ final class AdminCrudTest extends CIUnitTestCase
         $lead = $this->lead();
         $boss = $this->admin();
         foreach (['admin', 'admin/leads', 'admin/leads?type=industrial&status=new&q=x&from=2026-01-01', 'admin/leads/collection/' . $lead['id'], 'admin/pages', 'admin/pages/1/edit', 'admin/pages/2/edit', 'admin/theme', 'admin/menus',
-            'admin/media', 'admin/posts', 'admin/posts/new', 'admin/categories', 'admin/settings', 'admin/users', 'admin/users/new', 'admin/roles', 'admin/activity', 'admin/profile'] as $url) {
+            'admin/media', 'admin/posts', 'admin/posts/new', 'admin/categories', 'admin/settings', 'admin/users', 'admin/users/new', 'admin/roles', 'admin/activity', 'admin/profile',
+            'admin/settings/contact', 'admin/settings/seo', 'admin/settings/smtp', 'admin/settings/notifications', 'admin/settings/chat', 'admin/settings/security',
+            'admin/profile/2fa', 'admin/security', 'admin/security/events', 'admin/security/events?severity=high&from=2026-01-01', 'admin/security/bans', 'admin/security/emails'] as $url) {
             $result = $this->as($boss)->get($url);
             $this->assertSame(200, $result->response()->getStatusCode(), $url);
         }
@@ -80,7 +82,7 @@ final class AdminCrudTest extends CIUnitTestCase
     {
         $sales  = $this->admin('sales');
         $editor = $this->admin('editor');
-        foreach (['admin/settings', 'admin/users', 'admin/posts', 'admin/media', 'admin/leads/export'] as $url) {
+        foreach (['admin/settings', 'admin/users', 'admin/posts', 'admin/media', 'admin/leads/export', 'admin/security', 'admin/security/events'] as $url) {
             $this->assertSame(403, $this->as($sales)->get($url)->response()->getStatusCode(), 'sales ' . $url);
         }
         foreach (['admin/leads', 'admin/settings', 'admin/users'] as $url) {

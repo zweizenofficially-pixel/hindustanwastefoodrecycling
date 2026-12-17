@@ -49,6 +49,20 @@ class SettingsSeeder extends Seeder
             ['home', 'home_stat_3_label', '', 0],
             ['home', 'home_stat_4_value', '', 0],               // PENDING: confirmed figures only
             ['home', 'home_stat_4_label', '', 0],
+            ['security', 'waf_enabled', '1', 0],
+            ['security', 'waf_mode', 'block', 0],              // block | monitor
+            ['security', 'autoban_enabled', '1', 0],
+            ['security', 'autoban_high_threshold', '3', 0],
+            ['security', 'autoban_total_threshold', '15', 0],
+            ['security', 'autoban_window_minutes', '10', 0],
+            ['security', 'ban_hours', '24', 0],
+            ['security', 'repeat_ban_hours', '168', 0],
+            ['security', 'admin_ip_allowlist', '', 0],
+            ['security', 'security_allowlist', '', 0],
+            ['security', 'notify_security_email', '1', 0],
+            ['security', 'security_alert_emails', '', 0],
+            ['security', 'log_retention_days', '90', 0],
+            ['security', 'security_block_localhost', '0', 0],
             ['site', 'maintenance_mode', '0', 0],
             ['site', 'default_og_image', 'assets/images/brand/logo-full.png', 0],
         ];

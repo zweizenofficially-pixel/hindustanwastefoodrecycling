@@ -21,6 +21,7 @@ class RolesPermissionsSeeder extends Seeder
         'settings.manage'  => ['system', 'Manage website settings'],
         'users.manage'     => ['system', 'Manage admin users and roles'],
         'activity.view'    => ['system', 'View activity logs'],
+        'security.manage'  => ['system', 'Security Center: attack log, IP blocks, email log'],
     ];
 
     public const ROLES = [

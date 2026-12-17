@@ -3,8 +3,10 @@ $v      = static fn (string $f) => old($f, $user[$f] ?? '');
 $self   = $user['id'] !== null && (int) $user['id'] === (int) session('admin_id');
 $picked = old('roles', $userRoles);
 ?>
-<p class="mb-2"><a href="<?= site_url('admin/users') ?>">← Users</a></p>
-<h1 class="mb-4"><?= e($title) ?></h1>
+<div class="admin-page-head">
+  <div><h1><?= e($title) ?></h1><p class="text-muted mb-0">Sign-in email, password, status and roles.</p></div>
+  <div class="head-actions"><a class="btn btn-outline-secondary btn-sm" href="<?= site_url('admin/users') ?>">← Users</a></div>
+</div>
 <form class="panel" method="post" action="<?= site_url($user['id'] ? 'admin/users/' . $user['id'] : 'admin/users') ?>" autocomplete="off"><?= csrf_field() ?>
   <div class="row g-3">
     <div class="col-md-6"><label class="form-label" for="name">Name</label><input class="form-control" id="name" name="name" value="<?= e($v('name')) ?>" maxlength="120" required></div>

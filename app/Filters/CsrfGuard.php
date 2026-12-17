@@ -15,6 +15,7 @@ class CsrfGuard extends CSRF
             return parent::before($request, $arguments);
         } catch (SecurityException $e) {
             log_message('notice', 'CSRF check failed for {ip} on {path}', ['ip' => $request->getIPAddress(), 'path' => $request->getUri()->getPath()]);
+            \App\Libraries\SecurityLog::record('csrf', 'csrf-token-invalid', 'medium', 3, 'Form or request without a valid security token', 'body', ['action' => 'blocked', 'status' => 403, 'throttle' => 300]);
             $msg      = 'This page has expired for security reasons. Please refresh the page and try again.';
             $response = service('response')->setStatusCode(403)->setHeader('Cache-Control', 'no-store, private');
 

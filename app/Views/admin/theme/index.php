@@ -8,11 +8,10 @@ foreach (Theme::COLORS as $key => [$label, $group]) {
     $groups[$group][$key] = $label;
 }
 ?>
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-  <h1 class="mb-0"><?= e($title) ?></h1>
-  <a class="btn btn-sm btn-outline-secondary" href="<?= base_url() ?>" target="_blank" rel="noopener">View site ↗</a>
+<div class="admin-page-head">
+  <div><h1><?= e($title) ?></h1><p class="text-muted mb-0">Design for the whole website. Leave any field on <em>Default</em> or empty to keep the original design. Individual pages can override fonts and colours under <a href="<?= site_url('admin/pages') ?>">Pages</a> › Page design.</p></div>
+  <div class="head-actions"><a class="btn btn-sm btn-outline-secondary" href="<?= base_url() ?>" target="_blank" rel="noopener">View site ↗</a></div>
 </div>
-<p class="text-muted">Design for the whole website. Leave any field on <em>Default</em> or empty to keep the original design. Individual pages can override fonts and colours under <a href="<?= site_url('admin/pages') ?>">Pages</a> › Page design.</p>
 <form method="post" action="<?= site_url('admin/theme') ?>"><?= csrf_field() ?>
   <fieldset class="panel mb-4">
     <legend class="h5">Typography</legend>
