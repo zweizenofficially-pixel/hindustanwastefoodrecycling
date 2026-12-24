@@ -13,7 +13,7 @@
 ?>
 <section class="hero hero-inner">
   <?php if (! empty($image) && is_file(FCPATH . ltrim($image, '/'))): ?>
-    <div class="hero-media"><img src="<?= asset($image) ?>" alt="<?= e($imageAlt ?? '') ?>" fetchpriority="high"></div>
+    <div class="hero-media"><picture><?php if ($srcset = webp_srcset($image)): ?><source srcset="<?= e($srcset) ?>" sizes="100vw" type="image/webp"><?php endif ?><img src="<?= asset($image) ?>" alt="<?= e($imageAlt ?? '') ?>" fetchpriority="high"></picture></div>
   <?php endif ?>
   <div class="container">
     <?= component('breadcrumb', ['crumbs' => $crumbs ?? []]) ?>

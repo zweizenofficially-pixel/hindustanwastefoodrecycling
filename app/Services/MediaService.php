@@ -10,7 +10,7 @@ use RuntimeException;
 /**
  * Image uploads for the media library. Checks extension, real MIME type (finfo) and size,
  * then re-encodes the image with GD (drops anything hidden in the file), limits it to
- * MAX_WIDTH pixels wide and writes a WebP copy. Files go to public/uploads/YYYY/MM/ with random names.
+ * MAX_WIDTH pixels wide and writes a WebP copy plus an 800 px one for phones. Files go to public/uploads/YYYY/MM/ with random names.
  */
 class MediaService
 {
@@ -68,6 +68,9 @@ class MediaService
         if ($webp !== null && ! imagewebp($image, FCPATH . $webp, 80)) {
             $webp = null;
         }
+        if (imagesx($image) > 800) {
+            imagewebp(imagescale($image, 800), FCPATH . $dir . $name . '-800.webp', 75); // picked up by webp_srcset()
+        }
         $width  = imagesx($image);
         $height = imagesy($image);
         imagedestroy($image);
@@ -101,7 +104,7 @@ class MediaService
         if (! $row) {
             return false;
         }
-        foreach ([$row['path'], $row['webp_path']] as $p) {
+        foreach ([$row['path'], $row['webp_path'], preg_replace('/\.\w+$/', '-800.webp', $row['path'])] as $p) {
             if ($p && str_starts_with($p, 'uploads/') && is_file(FCPATH . $p)) {
                 @unlink(FCPATH . $p);
             }

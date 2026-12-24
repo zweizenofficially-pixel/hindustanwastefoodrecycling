@@ -24,7 +24,6 @@ $font = array_map(static fn ($f) => $f[0], Theme::FONTS);
     <?php if ($builder): ?>
     <div class="tab-pane fade show active" id="tab-sections" role="tabpanel">
       <p class="small text-muted">Each block below is one section of the page, top to bottom. Click a section to edit its text, images and links. Use the switch to hide a section without deleting it, the arrows to reorder, and <em>Add section</em> to insert a new one. In any text you can write <code>{service_areas}</code>, <code>{company}</code>, <code>{phone}</code> or <code>{email}</code> to show the value from Settings.</p>
-      <input type="hidden" name="builder" value="1">
       <nav class="sec-pills" data-sec-pills aria-label="Jump to a section"></nav>
       <div id="sections" data-sections>
         <?php foreach ($sections as $i => $s): ?>
@@ -69,4 +68,5 @@ $font = array_map(static fn ($f) => $f[0], Theme::FONTS);
     </div>
   </div>
   <div class="save-bar save-bar-full"><button class="btn btn-primary btn-lg" type="submit">✓ Save page</button><span class="small text-muted">Changes go live as soon as you save.</span></div>
+  <?php if ($builder): ?><input type="hidden" name="builder" value="1"><!-- keep last: if PHP cuts off an oversized post, the sections stay unchanged --><?php endif ?>
 </form>

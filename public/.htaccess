@@ -83,3 +83,8 @@ ServerSignature Off
 	ExpiresByType text/html "access plus 0 seconds"
 	ExpiresByType application/xml "access plus 1 hour"
 </IfModule>
+
+# The page editor posts several hundred fields for a long page; PHP's default limit is 1000
+<IfModule mod_php.c>
+	php_value max_input_vars 5000
+</IfModule>

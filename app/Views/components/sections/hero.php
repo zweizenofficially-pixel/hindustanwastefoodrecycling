@@ -45,7 +45,7 @@ $hasImage = $s['image'] !== '' && is_file(FCPATH . $s['image']);
 <?php else: ?>
 <?php $crumbs = $page['slug'] === 'home' ? [] : [[$page['title'], $page['slug']]]; ?>
 <section<?= \App\Libraries\Sections::attrs($s, 'hero hero-inner') ?>>
-  <?php if ($hasImage): ?><div class="hero-media"><img src="<?= asset($s['image']) ?>" alt="<?= e($s['image_alt']) ?>" fetchpriority="high"></div><?php endif ?>
+  <?php if ($hasImage): ?><div class="hero-media"><picture><?php if ($srcset = webp_srcset($s['image'])): ?><source srcset="<?= e($srcset) ?>" sizes="100vw" type="image/webp"><?php endif ?><img src="<?= asset($s['image']) ?>" alt="<?= e($s['image_alt']) ?>" fetchpriority="high"></picture></div><?php endif ?>
   <div class="container">
     <?= component('breadcrumb', ['crumbs' => $crumbs]) ?>
     <div class="row g-4 align-items-center">

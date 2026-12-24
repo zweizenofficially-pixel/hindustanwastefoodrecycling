@@ -4,7 +4,7 @@ use CodeIgniter\Router\RouteCollection;
 
 /** @var RouteCollection $routes */
 $routes->get('/', 'Pages::home');
-foreach (['about-us', 'food-waste-collection', 'food-waste-to-biogas', 'organic-fertilizer-agriculture', 'industrial-commercial-partnerships', 'contact-us'] as $slug) {
+foreach (['about-us', 'food-waste-collection', 'food-waste-to-biogas', 'organic-fertilizer-agriculture', 'industrial-commercial-partnerships', 'gallery', 'contact-us'] as $slug) {
     $routes->get($slug, 'Pages::show/' . $slug);
 }
 $routes->get('knowledge-centre', 'Blog::index');

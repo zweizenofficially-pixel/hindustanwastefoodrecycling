@@ -64,6 +64,9 @@ Admin > Pages lists every public page with its path, how many sections and fille
 **Page sections.** Each block is one section of the page, top to bottom. Click a section to open it and edit its text, images, buttons and links.
 
 - **Add section** (bottom of the list) inserts a new block: banner, key figures, cards / tiles / steps, text with image or form, columns, contact cards, FAQ, image gallery, text block, call to action, **Social connect**, **Testimonials** or **Logo strip**.
+- **Image slider** (home page): each slide has a photo, small line, heading, text and two buttons. Add, remove or reorder slides, and choose how many seconds each one stays (or no automatic change). The first slide's heading is the main heading of the page.
+- **Cards** can show a photo instead of an icon: pick an image and fill in its alt text.
+- **Image gallery**: each photo has a caption, a category (these become the filter buttons), a credit and a link to its source. Keep the credit on the supplied photos, their licences require it. Do not caption stock photos as your own site.
 - **Social connect** shows the WhatsApp number and the social links from Settings > Contact & social. It stays hidden when none are set.
 - **Testimonials** starts empty and stays hidden until a quote has both the text and a name. Add only real quotes from customers who agreed to be quoted.
 - **Logo strip** shows client or partner logos with optional links. Use it only for organisations that agreed to be shown.
@@ -98,6 +101,7 @@ Admin > Menus & header edits the header logo and its height, the header menu lin
 ## Blog (Knowledge Centre)
 
 - **Blog posts → New post**: title, URL slug (filled in from the title), excerpt, content, category, featured image, SEO title and description.
+- The banner and closing section of the Knowledge Centre page itself are edited under Pages > Knowledge Centre.
 - Content is HTML. Allowed tags are listed under the box; anything else (scripts, styles, embedded frames) is removed when you save. Use `<h2>` for section headings, not `<h1>`.
 - **Status**: Draft (not public), Published, or Unpublished (taken down). A future publish date schedules the post.
 - Only people with the publish permission can publish or unpublish. Others save drafts for them to review.

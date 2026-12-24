@@ -58,7 +58,7 @@ final class SeoTest extends CIUnitTestCase
         $this->assertSame('Hindustan Waste Food Recycling', $org['name']);
         $this->assertArrayNotHasKey('address', $org); // address not provided yet: nothing invented
         $this->assertArrayNotHasKey('sameAs', $org);
-        $this->assertSame('Kolkata', $org['areaServed'][0]['name']);
+        $this->assertSame(['West Bengal', 'India'], array_column($org['areaServed'], 'name'));
         $this->assertArrayHasKey('WebSite', $this->schema('/'));
 
         $this->setting('address', '1 Test Road, Kolkata 700001');

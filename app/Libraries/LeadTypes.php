@@ -13,8 +13,8 @@ class LeadTypes
     /** Detail fields per type: column => label. */
     public const FIELDS = [
         'collection' => [
-            'name' => 'Name', 'mobile' => 'Mobile', 'whatsapp' => 'WhatsApp', 'email' => 'Email', 'organization' => 'Organisation',
-            'establishment_type' => 'Establishment type', 'address' => 'Address', 'daily_quantity' => 'Daily quantity',
+            'name' => 'Name', 'mobile' => 'Mobile', 'whatsapp' => 'WhatsApp', 'email' => 'Email', 'organization' => 'Company',
+            'establishment_type' => 'Establishment type', 'address' => 'Location', 'daily_quantity' => 'Daily quantity',
             'waste_type' => 'Waste type', 'collection_frequency' => 'Collection frequency', 'message' => 'Message',
         ],
         'industrial' => [

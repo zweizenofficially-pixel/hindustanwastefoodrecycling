@@ -39,7 +39,7 @@ class LeadService
                 'address'              => 'required|min_length[10]|max_length[1000]',
                 'daily_quantity'       => 'required|' . $in($c->dailyQuantities),
                 'waste_type'           => 'required|' . $in($c->wasteTypes),
-                'collection_frequency' => 'required|' . $in($c->collectionFrequencies),
+                'collection_frequency' => 'permit_empty|' . $in($c->collectionFrequencies),
                 'message'              => 'permit_empty|max_length[3000]',
             ],
             'industrial' => [
@@ -81,6 +81,9 @@ class LeadService
         foreach (array_keys($rules) as $field) {
             $value        = $input[$field] ?? '';
             $data[$field] = is_scalar($value) ? trim(preg_replace('/[ \t]+/u', ' ', (string) $value)) : '';
+        }
+        if (($data['collection_frequency'] ?? null) === '') {
+            $data['collection_frequency'] = 'Not sure'; // optional on the form, NOT NULL in the table
         }
         foreach (['mobile', 'whatsapp'] as $field) {
             if (isset($data[$field])) {

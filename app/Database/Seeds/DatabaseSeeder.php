@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
         $this->call('SettingsSeeder');
         $this->call('PagesSeeder');
         $this->call('PageSectionsSeeder');
+        $this->call('BlogSeeder');
         $this->call('AdminSeeder');
         cache()->clean();
     }

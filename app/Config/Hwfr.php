@@ -29,11 +29,11 @@ class Hwfr extends BaseConfig
     public array $uploadExtensions = ['jpg', 'jpeg', 'png', 'webp'];
 
     /** Choice lists shared by the enquiry forms (Phase 7) and server-side validation. */
-    public array $establishmentTypes = ['Restaurant', 'Hotel', 'Hospital', 'Caterer', 'Banquet or event venue', 'Institution or canteen', 'Food business', 'Other'];
+    public array $establishmentTypes = ['Restaurant', 'Hotel', 'Marriage hall or banquet', 'Catering company', 'Hospital', 'Educational institution', 'Corporate office or canteen', 'Food processing industry', 'Market or retail', 'Commercial establishment', 'Residential society', 'Other'];
 
     public array $industries = ['Food manufacturing', 'Hotel group', 'Hospital or healthcare', 'Institution or campus', 'Catering', 'Retail or market', 'Other'];
 
-    public array $wasteTypes = ['Cooked food and plate waste', 'Kitchen preparation waste', 'Fruit and vegetable waste', 'Mixed food waste', 'Other'];
+    public array $wasteTypes = ['Discarded fruits', 'Discarded vegetables', 'Fruit and vegetable waste', 'Wet food waste', 'Dry food waste', 'Leftover cooked food', 'Kitchen preparation waste', 'Mixed food waste', 'Other'];
 
     public array $dailyQuantities = ['Under 25 kg', '25 to 100 kg', '100 to 500 kg', '500 kg to 1 tonne', 'Over 1 tonne', 'Not sure'];
 

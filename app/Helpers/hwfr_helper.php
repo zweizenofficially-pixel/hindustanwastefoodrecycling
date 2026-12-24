@@ -29,6 +29,22 @@ if (! function_exists('asset')) {
     }
 }
 
+if (! function_exists('webp_srcset')) {
+    /** srcset for the WebP copies of a photo: {name}.webp and, when present, the 800 px wide {name}-800.webp. '' when there are none. */
+    function webp_srcset(string $src): string
+    {
+        $base = preg_replace('/\.(jpe?g|png|webp)$/i', '', ltrim($src, '/'));
+        $out  = [];
+        foreach ([$base . '-800.webp', $base . '.webp'] as $path) {
+            if (is_file(FCPATH . $path)) {
+                $out[] = asset($path) . ' ' . (getimagesize(FCPATH . $path)[0] ?? 1600) . 'w';
+            }
+        }
+
+        return implode(', ', $out);
+    }
+}
+
 if (! function_exists('href')) {
     /** Site-relative path → absolute URL; leaves external, mailto, tel and # links untouched. */
     function href(string $path): string
@@ -89,6 +105,14 @@ if (! function_exists('icon')) {
             'check'    => '<path d="m5 12 4.5 4.5L19 7"/>',
             'menu'     => '<path d="M4 7h16M4 12h16M4 17h16"/>',
             'chat'     => '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
+            'award'    => '<circle cx="12" cy="9" r="5.5"/><path d="m8.5 13.5-1.5 7 5-2.7 5 2.7-1.5-7"/>',
+            'shield'   => '<path d="M12 3 4.5 6v5.5c0 4.7 3.2 8 7.5 9.5 4.3-1.5 7.5-4.8 7.5-9.5V6z"/><path d="m8.8 11.8 2.3 2.3 4.2-4.4"/>',
+            'document' => '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 11h6M9 14h6M9 17h3"/>',
+            'clock'    => '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
+            'basket'   => '<path d="M3.5 10h17l-1.7 9.5H5.2z"/><path d="m8 10 3-6M16 10l-3-6M9.5 13.5v3M14.5 13.5v3"/>',
+            'map'      => '<path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+            'pause'    => '<path d="M9 5v14M15 5v14"/>',
+            'play'     => '<path d="M7 5v14l11-7z"/>',
             'close'    => '<path d="M6 6l12 12M18 6 6 18"/>',
             'send'     => '<path d="M4 12 20 4l-6 16-3-7z"/>',
             'recycle'  => '<path d="M7 19H4.5a1.5 1.5 0 0 1-1.3-2.2L6 12M9.5 6.5 11 4a1.5 1.5 0 0 1 2.6 0L16 8M17 19h2.5a1.5 1.5 0 0 0 1.3-2.2l-1.3-2.3M6 12l-1-3.5M6 12l3.5-1M16 8l1 3.5M16 8l-3.5 1M17 19l-3 2.5M17 19l-3-2.5"/>',
@@ -145,11 +169,15 @@ if (! function_exists('tok')) {
     function tok($text, bool $html = false): string
     {
         $map = [
-            '{service_areas}' => (string) setting('service_areas', 'Kolkata'),
+            '{service_areas}' => (string) setting('service_areas', 'West Bengal'),
             '{company}'       => (string) setting('company_name', 'Hindustan Waste Food Recycling'),
             '{phone}'         => (string) setting('phone', ''),
             '{email}'         => (string) setting('email', ''),
         ];
+
+        if ($html) { // internal links are written as page slugs; make them work from every URL
+            $text = preg_replace_callback('/(<a\s[^>]*?href=")(\w[\w\-\/]*(?:#[\w-]*)?)"/i', static fn ($m) => $m[1] . esc(site_url($m[2])) . '"', (string) $text);
+        }
 
         return strtr((string) $text, $html ? array_map('esc', $map) : $map);
     }

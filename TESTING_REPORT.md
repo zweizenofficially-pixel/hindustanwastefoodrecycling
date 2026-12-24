@@ -6,7 +6,7 @@ Status on 15 Dec 2026, local environment (Windows, XAMPP: PHP 8.3.35, MariaDB 10
 
 Run with `vendor/bin/phpunit` (separate `hwfr_test` database, rebuilt by migrations and seeders).
 
-**Result: 75 tests, all passing** (full run on 17 December 2026, then re-runs of AdminCrudTest, SecurityTest, SecurityCenterTest, ChatTest and EnquiryTest after the last firewall fix). The only warning is that no code-coverage driver is installed, so coverage is not measured.
+**Result on 24 December 2026: 80 tests, all passing** after the content, slider and gallery update. Before that: 75 tests (full run on 17 December 2026, then re-runs of AdminCrudTest, SecurityTest, SecurityCenterTest, ChatTest and EnquiryTest after the last firewall fix). The only warning is that no code-coverage driver is installed, so coverage is not measured.
 
 | Suite | Tests | Covers |
 |---|---|---|
@@ -16,6 +16,7 @@ Run with `vendor/bin/phpunit` (separate `hwfr_test` database, rebuilt by migrati
 | SecurityTest | 6 | XSS in lead data and blog HTML, SQL injection strings, sign-in required, security headers and CSP nonce, upload folder rules |
 | SecurityCenterTest | 10 | Firewall rules (SQL and script injection, scanner paths, normal text passes), blocking and logging, monitor mode, automatic block after repeat attacks, unblock, manual block with the loopback guard, allow/deny rule validation, Excel-safe export, admin IP list lockout guard, two-factor sign-in with code and recovery code, enabling 2FA from the profile, failed sign-ins logged with masked email, testimonials hidden until filled in, social section from Settings |
 | SeoTest | 6 | Organization/WebSite/Service/Article structured data, sitemap contents, robots.txt, analytics loading only when IDs are set |
+| SiteContentTest | 5 | Slider (five slides, five photos, one H1), one H1 and unique SEO texts on every page, no missing photo files, no buying/selling/free wording on any page or article, gallery categories and credits, the content update leaves admin edits alone |
 | SchemaTest | 5 | Seeders, unique references, soft deletes, foreign-key behaviour, page status validation |
 | CodeIgniter examples | 5 | Framework sample tests |
 
@@ -28,6 +29,13 @@ Browser check: hero entrance, process-flow line and node animation, chat started
 
 ### Animated scenes
 Five inline SVG animations (collection truck, biogas digester and flame, plants growing from digestate, industrial conveyor, recycling loop) checked in the browser on desktop and a 375 px phone view; they play only while on screen and are off for reduced-motion users. No console errors. SeoTest still passes for all pages.
+
+### Slider, gallery and new content (24 December 2026)
+- The content update ran on the local database and on a copy of the 23 December backup. Compared with the backup, only page texts and three settings (tagline, service areas, WhatsApp message) changed; no enquiry, user or log entry was altered.
+- 145 internal links, images, styles and scripts from all 9 pages and 4 articles return 200.
+- Slider arrows, dots and automatic change; gallery filter and enlarged view work. No page scrolls sideways at 375 px.
+- On a separate copy with a test database: all three forms refuse or accept input correctly and save with a reference number (email skipped, SMTP not set). Saving every page in the editor without changes loses nothing; edits to a slide and a gallery caption reach the site.
+- Not tested: swipe on a real phone, and email delivery.
 
 ## 2. Manual browser checks (built-in Chromium)
 

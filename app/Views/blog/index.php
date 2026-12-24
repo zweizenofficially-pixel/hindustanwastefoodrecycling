@@ -6,12 +6,18 @@ if ($category) {
     $crumbs[] = [$category['name'], 'knowledge-centre/category/' . $category['slug']];
 }
 ?>
+<?php // An admin-edited hero (first section) replaces the standard header; other sections follow the articles.
+$hero = ($sections[0]['type'] ?? '') === 'hero' ? array_shift($sections) : null; ?>
+<?php if ($hero): ?>
+<?= \App\Libraries\Sections::render([$hero], $page) ?>
+<?php else: ?>
 <?= component('page_hero', [
     'eyebrow' => 'Knowledge Centre',
     'title' => $category ? $category['name'] : (($page['h1'] ?? '') ?: 'Knowledge Centre'),
     'description' => $category ? ($category['description'] ?: null) : 'Practical articles on food waste management, segregation, biogas and organic agriculture.',
     'crumbs' => $crumbs,
 ]) ?>
+<?php endif ?>
 
 <section class="section">
   <div class="container">
@@ -39,5 +45,5 @@ if ($category) {
   </div>
 </section>
 
-<?= component('cta', ['title' => 'Ready to recycle your food waste?']) ?>
+<?= $sections ? \App\Libraries\Sections::render($sections, $page) : component('cta', ['title' => 'Ready to recycle your food waste?']) ?>
 <?= $this->endSection() ?>

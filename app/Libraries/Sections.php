@@ -14,7 +14,7 @@ class Sections
 {
     public const SCENES = ['' => 'None', 'collection' => 'Collection truck', 'biogas' => 'Biogas digester', 'fertilizer' => 'Digestate to soil', 'industry' => 'Industry', 'network' => 'Multi-site network', 'cycle' => 'Resource cycle'];
 
-    public const ICONS = ['' => 'None', 'truck' => 'Truck', 'recycle' => 'Recycle', 'flame' => 'Flame', 'sprout' => 'Sprout', 'factory' => 'Factory', 'check' => 'Check', 'phone' => 'Phone', 'mail' => 'Mail', 'pin' => 'Location pin', 'chat' => 'Chat', 'arrow' => 'Arrow'];
+    public const ICONS = ['' => 'None', 'truck' => 'Truck', 'recycle' => 'Recycle', 'flame' => 'Flame', 'sprout' => 'Sprout', 'factory' => 'Factory', 'check' => 'Check', 'phone' => 'Phone', 'mail' => 'Mail', 'pin' => 'Location pin', 'chat' => 'Chat', 'arrow' => 'Arrow', 'award' => 'Award', 'shield' => 'Shield', 'document' => 'Certificate', 'clock' => 'Clock', 'basket' => 'Food basket', 'map' => 'Map'];
 
     public const MOTIFS = ['' => 'None (use icon)', 'site' => 'Site / phone', 'plan' => 'Plan / calendar', 'segregate' => 'Segregate bins', 'process' => 'Processing', 'factory' => 'Factory', 'network' => 'Network', 'campus' => 'Campus', 'market' => 'Market', 'enquiry' => 'Enquiry', 'discuss' => 'Discussion', 'proposal' => 'Proposal', 'onboard' => 'Onboarding'];
 
@@ -48,6 +48,8 @@ class Sections
             'text'      => ['type' => 'textarea', 'label' => 'Text'],
             'link'      => ['type' => 'url', 'label' => 'Link (optional)'],
             'link_text' => ['type' => 'text', 'label' => 'Link text'],
+            'image'     => ['type' => 'image', 'label' => 'Photo (service cards only, replaces the icon)'],
+            'image_alt' => ['type' => 'text', 'label' => 'Photo description (alt text)'],
         ];
         $button = [
             'btn_label' => ['type' => 'text', 'label' => 'Button text'],
@@ -55,6 +57,21 @@ class Sections
         ];
 
         return [
+            'slider' => ['label' => 'Image slider', 'description' => 'Full-width slides with photo, heading, text and buttons. On the home page the first slide holds the main heading (H1).', 'fields' => [
+                'seconds'  => ['type' => 'select', 'label' => 'Change slide every', 'options' => ['5' => '5 seconds', '7' => '7 seconds', '10' => '10 seconds', '0' => 'Only when clicked'], 'default' => '7'],
+                'whatsapp' => ['type' => 'toggle', 'label' => 'Show WhatsApp button', 'default' => '1'],
+                'items'    => ['type' => 'items', 'label' => 'Slides', 'fields' => [
+                    'image'      => ['type' => 'image', 'label' => 'Photo'],
+                    'image_alt'  => ['type' => 'text', 'label' => 'Photo description (alt text)'],
+                    'eyebrow'    => ['type' => 'text', 'label' => 'Small label above heading'],
+                    'title'      => ['type' => 'text', 'label' => 'Heading'],
+                    'text'       => ['type' => 'textarea', 'label' => 'Description'],
+                    'btn1_label' => ['type' => 'text', 'label' => 'Button 1 text'],
+                    'btn1_link'  => ['type' => 'url', 'label' => 'Button 1 link'],
+                    'btn2_label' => ['type' => 'text', 'label' => 'Button 2 text'],
+                    'btn2_link'  => ['type' => 'url', 'label' => 'Button 2 link'],
+                ]],
+            ]],
             'hero' => ['label' => 'Hero banner', 'description' => 'Big page header with H1, text, buttons and image.', 'fields' => [
                 'variant'    => ['type' => 'select', 'label' => 'Style', 'options' => ['inner' => 'Page header with breadcrumb', 'home' => 'Large home banner'], 'default' => 'inner'],
                 'eyebrow'    => ['type' => 'text', 'label' => 'Small label above heading'],
@@ -120,14 +137,18 @@ class Sections
                     'a' => ['type' => 'textarea', 'label' => 'Answer'],
                 ]],
             ]],
-            'gallery' => ['label' => 'Image gallery', 'description' => 'Grid of images with captions.', 'fields' => $heading + [
+            'gallery' => ['label' => 'Image gallery', 'description' => 'Grid of images with captions, category buttons and a larger preview on click.', 'fields' => $heading + [
                 'columns' => ['type' => 'select', 'label' => 'Images per row', 'options' => ['2' => '2', '3' => '3', '4' => '4'], 'default' => '3'],
                 'items'   => ['type' => 'items', 'label' => 'Images', 'fields' => [
-                    'image'   => ['type' => 'image', 'label' => 'Image'],
-                    'alt'     => ['type' => 'text', 'label' => 'Description (alt text)'],
-                    'caption' => ['type' => 'text', 'label' => 'Caption'],
+                    'image'       => ['type' => 'image', 'label' => 'Image'],
+                    'alt'         => ['type' => 'text', 'label' => 'Description (alt text)'],
+                    'caption'     => ['type' => 'text', 'label' => 'Caption'],
+                    'category'    => ['type' => 'text', 'label' => 'Category (used for the filter buttons)'],
+                    'credit'      => ['type' => 'text', 'label' => 'Photo credit'],
+                    'credit_link' => ['type' => 'url', 'label' => 'Photo credit link'],
                 ]],
-            ]],
+                'note'    => ['type' => 'textarea', 'label' => 'Note box below the images'],
+            ] + $button],
             'social' => ['label' => 'Social connect', 'description' => 'Follow-us links to your social pages and WhatsApp, taken from Settings > Contact & social.', 'fields' => $heading + [
                 'center'   => ['type' => 'toggle', 'label' => 'Centre the heading', 'default' => '1'],
                 'style'    => ['type' => 'select', 'label' => 'Style', 'options' => ['cards' => 'Cards with names', 'icons' => 'Round icons only'], 'default' => 'cards'],

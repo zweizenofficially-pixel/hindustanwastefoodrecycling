@@ -31,7 +31,7 @@ class Pages extends AdminController
         return $this->render('pages/edit', [
             'page'     => $page,
             'media'    => $this->images(),
-            'builder'  => in_array($page['slug'], PublicPages::SLUGS, true),
+            'builder'  => in_array($page['slug'], PublicPages::BUILDER, true),
             'sections' => Sections::decode($page['sections_json']),
             'design'   => json_decode((string) $page['design_json'], true) ?: [],
             'ctx'      => ['images' => Sections::imageChoices()],
@@ -51,13 +51,14 @@ class Pages extends AdminController
             'updated_by'       => $this->adminId(),
         ];
         // Only a post from the builder form replaces sections, so a partial post can't wipe a page.
-        if (in_array($page['slug'], PublicPages::SLUGS, true) && $this->request->getPost('builder') === '1') {
+        if (in_array($page['slug'], PublicPages::BUILDER, true) && $this->request->getPost('builder') === '1') {
             $sections              = Sections::normalize($this->request->getPost('sections'));
             $data['sections_json'] = json_encode($sections, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-            // Keep the H1 column in step with the hero, for search and listings.
+            // Keep the H1 column in step with the hero or first slide, for search and listings.
             foreach ($sections as $sec) {
-                if ($sec['type'] === 'hero' && $sec['title'] !== '') {
-                    $data['h1'] = mb_substr($sec['title'], 0, 190);
+                $h1 = $sec['type'] === 'slider' ? ($sec['items'][0]['title'] ?? '') : ($sec['type'] === 'hero' ? $sec['title'] : '');
+                if ($h1 !== '') {
+                    $data['h1'] = mb_substr($h1, 0, 190);
                     break;
                 }
             }

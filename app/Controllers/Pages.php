@@ -12,8 +12,11 @@ class Pages extends BaseController
     /** Slugs that have a page view; anything else is a 404. */
     public const SLUGS = [
         'home', 'about-us', 'food-waste-collection', 'food-waste-to-biogas',
-        'organic-fertilizer-agriculture', 'industrial-commercial-partnerships', 'contact-us',
+        'organic-fertilizer-agriculture', 'industrial-commercial-partnerships', 'gallery', 'contact-us',
     ];
+
+    /** Pages edited with the section builder in Admin > Pages (the Knowledge Centre shows its articles between its sections). */
+    public const BUILDER = [...self::SLUGS, 'knowledge-centre'];
 
     /**
      * Pages that describe a confirmed service get Service structured data. The organic fertilizer page

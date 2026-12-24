@@ -44,6 +44,58 @@
     window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(applyParallax); } }, { passive: true });
   }
 
+  // Image slider: Bootstrap handles arrows, dots and swipe; the timer lives here so that Pause really stops it.
+  document.querySelectorAll('[data-slider]').forEach(function (el) {
+    if (!window.bootstrap) return;
+    var car = bootstrap.Carousel.getOrCreateInstance(el, { interval: false, ride: false, pause: false, touch: true });
+    var secs = parseInt(el.getAttribute('data-slider'), 10), btn = el.querySelector('[data-slider-pause]');
+    if (!secs || !btn || reduceMotion) return;
+    var paused = false, held = false, timer;
+    var arm = function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () { if (!paused && !held && !document.hidden) car.next(); else arm(); }, secs * 1000);
+    };
+    el.addEventListener('slid.bs.carousel', arm);
+    el.addEventListener('mouseenter', function () { held = true; });
+    el.addEventListener('mouseleave', function () { held = false; });
+    el.addEventListener('focusin', function (e) { held = e.target.matches(':focus-visible'); });
+    el.addEventListener('focusout', function () { held = false; });
+    btn.classList.remove('d-none');
+    btn.addEventListener('click', function () {
+      paused = !paused;
+      btn.setAttribute('aria-label', paused ? 'Play slides' : 'Pause slides');
+      btn.querySelector('[data-on]').classList.toggle('d-none', paused);
+      btn.querySelector('[data-off]').classList.toggle('d-none', !paused);
+    });
+    arm();
+  });
+
+  // Gallery: category buttons and photo preview
+  document.querySelectorAll('[data-gallery]').forEach(function (g) {
+    var links = Array.prototype.slice.call(g.querySelectorAll('[data-lightbox]')), current = 0;
+    var cell = function (a) { return a.closest('[data-category]'); };
+    g.querySelectorAll('[data-filter]').forEach(function (b, i, all) {
+      b.addEventListener('click', function () {
+        all.forEach(function (o) { o.classList.toggle('active', o === b); o.setAttribute('aria-pressed', o === b); });
+        var f = b.getAttribute('data-filter');
+        links.forEach(function (a) { cell(a).classList.toggle('d-none', f !== '' && cell(a).getAttribute('data-category') !== f); });
+      });
+    });
+    var modalEl = g.querySelector('.gallery-modal');
+    if (!modalEl || !window.bootstrap) return;
+    var modal = new bootstrap.Modal(modalEl), img = modalEl.querySelector('[data-lightbox-img]'), cap = modalEl.querySelector('[data-lightbox-caption]');
+    var shown = function () { return links.filter(function (a) { return !cell(a).classList.contains('d-none'); }); };
+    var show = function (i) {
+      var list = shown(), a = list[(i + list.length) % list.length];
+      current = list.indexOf(a);
+      img.src = a.href; img.alt = a.querySelector('img') ? a.querySelector('img').alt : '';
+      cap.textContent = a.getAttribute('data-caption');
+    };
+    links.forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); show(shown().indexOf(a)); modal.show(); }); });
+    modalEl.querySelectorAll('[data-step]').forEach(function (b) { b.addEventListener('click', function () { show(current + parseInt(b.getAttribute('data-step'), 10)); }); });
+    modalEl.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') show(current - 1); if (e.key === 'ArrowRight') show(current + 1); });
+  });
+
   // Animated scenes play only while visible, to keep scrolling smooth and save battery.
   var scenes = document.querySelectorAll('[data-scene]');
   if (scenes.length && !reduceMotion && 'IntersectionObserver' in window) {

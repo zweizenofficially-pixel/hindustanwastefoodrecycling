@@ -11,20 +11,22 @@ use CodeIgniter\Database\Seeder;
  */
 class SettingsSeeder extends Seeder
 {
+    public const WHATSAPP_MESSAGE = "Hello Hindustan Waste Food Recycling, I would like to request food waste collection.\n\nName:\nCompany:\nEstablishment type:\nLocation:\nApproximate daily quantity:\nType of food waste:\n\nPlease share the collection process and details.";
+
     public function run()
     {
         // [group, key, value, is_secret]
         $settings = [
             ['company', 'company_name', 'Hindustan Waste Food Recycling', 0],
-            ['company', 'tagline', 'From Food Waste to Clean Energy & Organic Agriculture', 0],
+            ['company', 'tagline', "We don't just collect food waste. We transform it into a better tomorrow.", 0],
             ['company', 'legal_name', '', 0],               // PENDING: registered entity name
             ['contact', 'phone', '+91 81000 71725', 0],
             ['contact', 'whatsapp_number', '918100071725', 0], // international format, digits only, for wa.me
-            ['contact', 'whatsapp_message', 'Hello, I am interested in giving my food waste to Hindustan Waste Food Recycling. Please share the collection process and details.', 0],
+            ['contact', 'whatsapp_message', self::WHATSAPP_MESSAGE, 0],
             ['contact', 'email', 'zns@gmail.com', 0],
             ['contact', 'lead_notify_email', 'zns@gmail.com', 0],
             ['contact', 'address', '', 0],                  // PENDING: full address
-            ['contact', 'service_areas', 'Kolkata', 0],
+            ['contact', 'service_areas', 'West Bengal and across India', 0],
             ['social', 'facebook_url', '', 0],
             ['social', 'instagram_url', '', 0],
             ['social', 'linkedin_url', '', 0],

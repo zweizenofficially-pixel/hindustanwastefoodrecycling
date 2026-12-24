@@ -18,7 +18,7 @@ Each phase begins with a short plan (objective, files, dependencies) and ends wi
 ## Blockers you can clear now
 
 1. Share the **requirements document**, or confirm the draft page copy (written without it; see "Content to confirm" below).
-2. Send the **full address**. Phone, WhatsApp, email and service area (Kolkata) are received.
+2. Send the **full address**. Phone, WhatsApp, email and service area (West Bengal and across India) are received.
 3. Send a **transparent PNG or SVG logo**, if available.
 4. Choose the **admin login email** for the first Super Admin account.
 
@@ -40,3 +40,9 @@ The page copy was written from the brief alone, because no requirements document
 6. **Partnerships**: the copy covers bulk generators (food manufacturers, hotel groups, institutions) and multi-site collection. Is anything more on offer, such as supplying biogas or digestate?
 7. **About Us**: contains no founding year, team, history or certifications. Send any you want shown.
 8. **Photos**: illustrative Unsplash stock photos (see `PHOTO_CREDITS.md`) are used, none shown as the company's own facilities. Replace them with real photos when available.
+
+## Final website improvements (December 2026) ✓
+
+Home page slider, photo cards, gallery page with credits, "Why choose us", new copy and SEO texts for all pages, four Knowledge Centre articles, wider enquiry form choices. Applied by the migration `RefreshSiteContent`, which skips anything an admin has edited.
+
+Still needed from the business: Pollution Control Board certificate details (number, type, validity) and what the handover and recycling certificates look like, before anything more specific is published about them.

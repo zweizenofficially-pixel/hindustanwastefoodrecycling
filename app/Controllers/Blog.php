@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Libraries\Sections;
 use App\Models\BlogCategoryModel;
 use App\Models\BlogPostModel;
 use App\Models\PageModel;
@@ -81,6 +82,7 @@ class Blog extends BaseController
 
         return view('blog/index', [
             'page'       => $page,
+            'sections'   => $category ? [] : Sections::decode($page['sections_json'] ?? null),
             'category'   => $category,
             'categories' => (new BlogCategoryModel())->orderBy('sort_order')->findAll(),
             'posts'      => $posts,

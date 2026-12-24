@@ -14,16 +14,16 @@ $id   = 'enq-' . $form;
 $fields = [
     'collection' => [
         'name'                 => ['Your name', 'text', true, null, 'name', 'col-md-6'],
-        'organization'         => ['Organisation', 'text', false, null, 'organization', 'col-md-6'],
+        'organization'         => ['Company name', 'text', false, null, 'organization', 'col-md-6'],
         'mobile'               => ['Mobile number', 'tel', true, null, 'tel-national', 'col-md-6'],
         'whatsapp'             => ['WhatsApp number', 'tel', false, null, 'tel-national', 'col-md-6', 'Leave empty if it is the same as your mobile.'],
         'email'                => ['Email', 'email', false, null, 'email', 'col-12'],
-        'establishment_type'   => ['Type of establishment', 'select', true, $c->establishmentTypes, 'off', 'col-md-6'],
+        'establishment_type'   => ['Establishment type', 'select', true, $c->establishmentTypes, 'off', 'col-md-6'],
         'daily_quantity'       => ['Approximate daily food waste', 'select', true, $c->dailyQuantities, 'off', 'col-md-6'],
-        'waste_type'           => ['Main type of food waste', 'select', true, $c->wasteTypes, 'off', 'col-md-6'],
-        'collection_frequency' => ['Collection frequency needed', 'select', true, $c->collectionFrequencies, 'off', 'col-md-6'],
-        'address'              => ['Full address for collection', 'textarea', true, null, 'street-address', 'col-12'],
-        'message'              => ['Anything else we should know', 'textarea', false, null, 'off', 'col-12'],
+        'waste_type'           => ['Type of food waste', 'select', true, $c->wasteTypes, 'off', 'col-md-6'],
+        'collection_frequency' => ['Collection frequency needed', 'select', false, $c->collectionFrequencies, 'off', 'col-md-6'],
+        'address'              => ['Location (full address for collection)', 'textarea', true, null, 'street-address', 'col-12'],
+        'message'              => ['Additional message', 'textarea', false, null, 'off', 'col-12'],
     ],
     'industrial' => [
         'company_name'   => ['Company name', 'text', true, null, 'organization', 'col-md-6'],
@@ -110,7 +110,7 @@ $flashError  = $mine ? session('error') : null;
     </div>
 
     <button type="submit" class="btn btn-primary btn-lg w-100 mt-4" data-enquiry-submit>
-      <span data-idle>Send enquiry</span>
+      <span data-idle><?= $form === 'collection' ? 'Request Food Waste Collection' : 'Send enquiry' ?></span>
       <span class="d-none" data-busy><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Sending…</span>
     </button>
     <p class="small text-muted-hw mt-3 mb-0">We use these details only to reply to your enquiry.</p>

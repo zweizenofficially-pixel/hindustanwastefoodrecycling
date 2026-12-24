@@ -28,8 +28,8 @@ final class SchemaTest extends CIUnitTestCase
         $super = $this->db->table('roles')->where('slug', 'super-admin')->get()->getRowArray();
         $this->assertSame(14, $this->db->table('role_permissions')->where('role_id', $super['id'])->countAllResults());
         $this->seeInDatabase('website_settings', ['key' => 'whatsapp_number', 'value' => '918100071725']);
-        $this->seeInDatabase('website_settings', ['key' => 'service_areas', 'value' => 'Kolkata']);
-        $this->assertSame(8, $this->db->table('website_pages')->countAllResults());
+        $this->seeInDatabase('website_settings', ['key' => 'service_areas', 'value' => 'West Bengal and across India']);
+        $this->assertSame(9, $this->db->table('website_pages')->countAllResults());
         $this->assertSame(0, $this->db->table('admins')->countAllResults(), 'no admin without admin.email');
     }
 
@@ -37,7 +37,7 @@ final class SchemaTest extends CIUnitTestCase
     {
         $this->seed(\App\Database\Seeds\DatabaseSeeder::class);
         $this->assertSame(4, $this->db->table('roles')->countAllResults());
-        $this->assertSame(8, $this->db->table('website_pages')->countAllResults());
+        $this->assertSame(9, $this->db->table('website_pages')->countAllResults());
     }
 
     public function testEnquiryReferenceIsUniqueAndSoftDeletes(): void

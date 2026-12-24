@@ -14,7 +14,7 @@ $org = array_filter([
     'telephone'  => setting('phone') ?: null,
     'email'      => setting('email') ?: null,
     'address'    => setting('address') ? ['@type' => 'PostalAddress', 'streetAddress' => setting('address'), 'addressCountry' => 'IN'] : null,
-    'areaServed' => setting('service_areas') ? array_map(static fn ($a) => ['@type' => 'City', 'name' => trim($a)], explode(',', setting('service_areas'))) : null,
+    'areaServed' => setting('service_areas') ? array_map(static fn ($a) => ['@type' => 'AdministrativeArea', 'name' => trim($a)], preg_split('/,|\band across\b/', setting('service_areas'))) : null,
     'sameAs'     => array_values(array_filter(array_map(static fn ($k) => setting($k), ['facebook_url', 'instagram_url', 'linkedin_url', 'youtube_url', 'x_url']))) ?: null,
 ]);
 echo json_ld($org);
